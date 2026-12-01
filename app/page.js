@@ -271,4 +271,155 @@ export default function Home() {
           )}
         </main>
       )}
+      {detalle && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-xl">
+            <div className="relative h-56">
+              <img src={detalle.fotos?.[0] || "https://unsplash.com"} alt="" className="w-full h-full object-cover" />
+              <button onClick={() => setDetalle(null)} className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white flex items-center justify-center shadow"><X className="w-4 h-4" /></button>
+            </div>
+            <div className="p-5 space-y-3">
+              <div className="flex justify-between items-center">
+                <span className="text-xs font-bold text-[#059669]">{detalle.municipio} · {detalle.barrio}</span>
+                <span className="text-xl font-black text-[#059669]">{fmt(detalle.precio)}</span>
+              </div>
+              <h2 className="font-extrabold text-base">{detalle.titulo}</h2>
+              <p className="text-xs text-slate-600 leading-relaxed">{detalle.descripcion}</p>
+              <div className="bg-red-50 border border-red-200 rounded-xl p-2.5 flex gap-2 text-[11px] text-red-900">
+                <AlertTriangle className="w-4 h-4 text-[#DC2626] shrink-0" />
+                <span>Nunca transfieras dinero por Nequi para "apartar" sin visitar el inmueble primero.</span>
+              </div>
+              <a href={"https://wa.me" + detalle.whatsapp_contacto + "?text=" + encodeURIComponent("Hola, vi tu anuncio en ArriendoYVendo.com: " + detalle.titulo)} target="_blank" rel="noreferrer" className="w-full bg-[#059669] hover:bg-[#047857] text-white font-extrabold py-3 rounded-xl text-sm flex items-center justify-center gap-2">
+                <Phone className="w-4 h-4" /> Contactar por WhatsApp
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {tab === "publicar" && (
+        <main className="max-w-xl mx-auto px-4 pt-6">
+          {creado ? (
+            <div className="bg-white rounded-2xl border p-6 text-center space-y-3">
+              <CheckCircle2 className="w-12 h-12 text-[#059669] mx-auto" />
+              <h2 className="text-xl font-extrabold">¡Publicado al instante!</h2>
+              <div className="border-2 border-dashed border-[#059669] rounded-2xl p-4">
+                <p className="text-xs font-bold text-[#059669]">CARTEL CON QR PARA VENTANA</p>
+                <h3 className="text-xl font-black">SE {creado.operacion.toUpperCase()}</h3>
+                <img src={"https://qrserver.com" + encodeURIComponent(window.location.origin)} alt="QR" className="mx-auto my-2" />
+                <button onClick={() => window.print()} className="bg-[#0F172A] text-white text-xs font-bold px-4 py-2 rounded-xl inline-flex items-center gap-1"><QrCode className="w-4 h-4" /> Imprimir</button>
+              </div>
+              <button onClick={() => setCreado(null)} className="w-full bg-[#059669] text-white font-bold py-3 rounded-xl text-sm">Publicar otro</button>
+            </div>
+          ) : (
+            <form onSubmit={publicar} className="bg-white rounded-2xl border p-5 shadow-sm space-y-3">
+              <h1 className="text-lg font-extrabold border-b pb-2">Publicar Inmueble Gratis</h1>
+              <div className="grid grid-cols-2 gap-2">
+                {["Arriendo", "Venta"].map((x) => (
+                  <button type="button" key={x} onClick={() => { setOp(x); setTipo("Casa"); setHotel(false); }} className={"py-2 rounded-xl font-extrabold text-sm border " + (op === x ? "bg-[#059669] text-white" : "bg-slate-50")}>{x}</button>
+                ))}
+              </div>
+              <div className="grid grid-cols-4 gap-1.5">
+                {(op === "Arriendo" ? TIPOS_A : TIPOS_V).map((t) => (
+                  <button type="button" key={t} onClick={() => setTipo(t)} className={"py-2 rounded-xl text-xs font-bold border " + (tipo === t ? "bg-[#0F172A] text-white" : "bg-white")}>{t}</button>
+                ))}
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <select value={mun} onChange={(e) => setMun(e.target.value)} className="text-xs font-bold border rounded-xl p-2.5">
+                  {MUNICIPIOS.filter((m) => m !== "Todos").map((m) => <option key={m}>{m}</option>)}
+                </select>
+                <input required placeholder="Barrio / Vereda*" value={barrio} onChange={(e) => setBarrio(e.target.value)} className="text-xs border rounded-xl p-2.5" />
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <input type="number" required placeholder="Valor COP*" value={precio} onChange={(e) => setPrecio(e.target.value)} className="text-xs font-extrabold border-2 border-[#059669]/40 rounded-xl p-2.5" />
+                <input type="tel" required placeholder="WhatsApp*" value={tel} onChange={(e) => setTel(e.target.value)} className="text-xs border rounded-xl p-2.5" />
+              </div>
+              <input placeholder="Dirección exacta (Privada: solo para el contrato)" value={dir} onChange={(e) => setDir(e.target.value)} className="w-full text-xs border rounded-xl p-2.5 bg-slate-50" />
+              <label className="border-2 border-dashed rounded-xl p-3 text-center block cursor-pointer">
+                <span className="text-xs font-bold">📸 Subir hasta 3 fotos ({fotos.length} listas)</span>
+                <input type="file" accept="image/*" multiple onChange={(e) => setFotos(Array.from(e.target.files).slice(0, 3))} className="hidden" />
+              </label>
+              <button type="submit" disabled={enviando} className="w-full bg-[#059669] text-white font-extrabold py-3 rounded-xl text-sm">{enviando ? "Publicando..." : "Publicar Gratis Ahora"}</button>
+            </form>
+          )}
+        </main>
+      )}
+      {tab === "contratos" && (
+        <main className="max-w-2xl mx-auto px-4 pt-6">
+          <div className="bg-white rounded-2xl border p-5 shadow-sm space-y-4">
+            <h1 className="text-lg font-extrabold">Generador Legal (Gratis al cerrar negocio)</h1>
+            <select value={itemContrato?.id || ""} onChange={(e) => { const f = misInmuebles.find((i) => i.id === e.target.value); setItemContrato(f || null); if (f?.direccion_privada) setCDir(f.direccion_privada); }} className="w-full text-xs font-bold border rounded-xl p-3">
+              <option value="">-- Selecciona uno de tus inmuebles --</option>
+              {misInmuebles.map((i) => <option key={i.id} value={i.id}>{i.operacion}: {i.titulo} ({fmt(i.precio)})</option>)}
+            </select>
+            {itemContrato && (
+              <>
+                <div className="grid grid-cols-2 gap-2">
+                  <input placeholder="Dirección exacta*" value={cDir} onChange={(e) => setCDir(e.target.value)} className="text-xs border rounded-xl p-2.5" />
+                  <input placeholder="Nombre Dueño*" value={cDueno} onChange={(e) => setCDueno(e.target.value)} className="text-xs border rounded-xl p-2.5" />
+                  <input placeholder="Cédula Dueño*" value={cDuenoCC} onChange={(e) => setCDuenoCC(e.target.value)} className="text-xs border rounded-xl p-2.5" />
+                  <input placeholder="Nombre Inquilino / Comprador*" value={cCliente} onChange={(e) => setCCliente(e.target.value)} className="text-xs border rounded-xl p-2.5" />
+                  <input placeholder="Cédula Cliente*" value={cClienteCC} onChange={(e) => setCClienteCC(e.target.value)} className="text-xs border rounded-xl p-2.5" />
+                  <input type="date" value={cFecha} onChange={(e) => setCFecha(e.target.value)} className="text-xs border rounded-xl p-2.5" />
+                </div>
+                <div className="border border-slate-300 rounded-xl p-5 text-[12px] leading-relaxed space-y-2">
+                  <h2 className="text-center font-black uppercase">{itemContrato.operacion === "Arriendo" ? "CONTRATO DE ARRENDAMIENTO (LEY 820 DE 2003)" : "PROMESA DE COMPRAVENTA (ART. 1611 C.C.)"}</h2>
+                  <p>Entre <strong>{cDueno || "[DUEÑO]"}</strong> (C.C. {cDuenoCC}) y <strong>{cCliente || "[CLIENTE]"}</strong> (C.C. {cClienteCC}) se pacta sobre el inmueble en <strong>{cDir || "[DIRECCIÓN]"}</strong>, {itemContrato.barrio}, {itemContrato.municipio} (Casanare) por valor de <strong>{fmt(itemContrato.precio)}</strong> desde el <strong>{cFecha || "[FECHA]"}</strong>.</p>
+                </div>
+                <button onClick={() => window.print()} className="w-full bg-[#059669] text-white font-extrabold py-3 rounded-xl text-xs">🖨️ Imprimir / Guardar PDF</button>
+              </>
+            )}
+          </div>
+        </main>
+      )}
+
+      {tab === "cuenta" && (
+        <main className="max-w-md mx-auto px-4 pt-6">
+          {!session ? (
+            <form onSubmit={handleAuth} className="bg-white rounded-2xl border p-6 space-y-3 shadow-sm">
+              <h1 className="text-lg font-extrabold text-center">{authModo === "login" ? "Iniciar Sesión" : "Crear Cuenta Gratis"}</h1>
+              {authModo === "registro" && (
+                <>
+                  <input required placeholder="Nombre completo" value={authNombre} onChange={(e) => setAuthNombre(e.target.value)} className="w-full text-xs border rounded-xl p-3" />
+                  <input required placeholder="WhatsApp" value={authWhatsapp} onChange={(e) => setAuthWhatsapp(e.target.value)} className="w-full text-xs border rounded-xl p-3" />
+                </>
+              )}
+              <input type="email" required placeholder="Correo electrónico" value={authEmail} onChange={(e) => setAuthEmail(e.target.value)} className="w-full text-xs border rounded-xl p-3" />
+              <input type="password" required placeholder="Contraseña" value={authPass} onChange={(e) => setAuthPass(e.target.value)} className="w-full text-xs border rounded-xl p-3" />
+              {authMsg && <p className="text-xs font-bold text-[#059669]">{authMsg}</p>}
+              <button className="w-full bg-[#059669] text-white font-extrabold py-3 rounded-xl text-sm">{authModo === "login" ? "Entrar" : "Registrarme Gratis"}</button>
+              <button type="button" onClick={() => setAuthModo(authModo === "login" ? "registro" : "login")} className="w-full text-xs font-bold text-[#059669] text-center">
+                {authModo === "login" ? "¿No tienes cuenta? Regístrate aquí" : "¿Ya tienes cuenta? Inicia sesión"}
+              </button>
+            </form>
+          ) : (
+            <div className="bg-white rounded-2xl border p-5 space-y-3">
+              <div className="flex justify-between items-center">
+                <div>
+                  <h2 className="font-extrabold text-sm">{perfil?.nombre || session.user.email}</h2>
+                  <p className="text-xs text-slate-500">{session.user.email}</p>
+                </div>
+                <button onClick={() => supabase.auth.signOut()} className="text-xs font-bold text-red-600 flex items-center gap-1"><LogOut className="w-4 h-4" /> Salir</button>
+              </div>
+              {misInmuebles.map((item) => (
+                <div key={item.id} className="border rounded-xl p-3 flex justify-between items-center">
+                  <p className="font-bold text-xs">{item.titulo}</p>
+                  <button onClick={() => { setItemContrato(item); setTab("contratos"); }} className="bg-[#059669] text-white text-[11px] font-bold px-3 py-1.5 rounded-lg">Contrato</button>
+                </div>
+              ))}
+            </div>
+          )}
+        </main>
+      )}
+
+      <nav className="md:hidden fixed bottom-0 inset-x-0 bg-white border-t grid grid-cols-4 h-16">
+        <button onClick={() => setTab("explorar")} className={"flex flex-col items-center justify-center text-[10px] font-bold " + (tab === "explorar" ? "text-[#059669]" : "text-slate-500")}><Search className="w-5 h-5" />Explorar</button>
+        <button onClick={() => setTab("publicar")} className={"flex flex-col items-center justify-center text-[10px] font-bold " + (tab === "publicar" ? "text-[#059669]" : "text-slate-500")}><PlusCircle className="w-5 h-5" />Publicar</button>
+        <button onClick={() => setTab("contratos")} className={"flex flex-col items-center justify-center text-[10px] font-bold " + (tab === "contratos" ? "text-[#059669]" : "text-slate-500")}><FileText className="w-5 h-5" />Contratos</button>
+        <button onClick={() => setTab("cuenta")} className={"flex flex-col items-center justify-center text-[10px] font-bold " + (tab === "cuenta" ? "text-[#059669]" : "text-slate-500")}><User className="w-5 h-5" />Cuenta</button>
+      </nav>
+    </div>
+  );
+}
+
 
