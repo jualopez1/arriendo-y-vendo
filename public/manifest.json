@@ -1,0 +1,16 @@
+{
+  "name": "Arriendo y Vendo Casanare",
+  "short_name": "ArriendoYVendo",
+  "description": "Arriendos y ventas directos en Yopal, Aguazul, Maní y Tauramena",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#059669",
+  "icons": [
+    {
+      "src": "https://flaticon.com",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
