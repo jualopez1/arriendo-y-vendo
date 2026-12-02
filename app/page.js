@@ -687,7 +687,7 @@ export default function Home() {
                               <button key={et} type="button" onClick={() => setEtiquetasSel(etiquetasSel.includes(et) ? etiquetasSel.filter((x) => x !== et) : [...etiquetasSel, et])} className={"px-2.5 py-1 rounded-lg font-bold border " + (etiquetasSel.includes(et) ? "bg-[#059669] text-white border-[#059669]" : "bg-white text-slate-600")}>{et}</button>
                             ))}
                           </div>
-                          <button onClick={enviarValoracion} disabled={enviandoVal || !etiquetasSel.length} className="w-full bg-[#0F172A] text-white font-bold py-2 rounded-lg">
+                                                     <button onClick={enviarValoracion} disabled={enviandoVal || !etiquetasSel.length} className="w-full bg-[#0F172A] text-white font-bold py-2 rounded-lg">
                             {enviandoVal ? "Guardando..." : "Guardar valoración"}
                           </button>
                         </div>
@@ -700,7 +700,9 @@ export default function Home() {
           </div>
         );
       })()}
+
       {tab === "publicar" && (
+
         <main className="max-w-xl mx-auto px-4 pt-6">
           {creado ? (
             <div className="bg-white rounded-2xl border p-6 text-center space-y-3 shadow-sm">
