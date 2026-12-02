@@ -1,42 +1,54 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import { supabase } from "./lib/supabase";
-import { Search, PlusCircle, FileText, User, Mic, Heart, AlertTriangle, Phone, Sparkles, LogOut, Award, X, CheckCircle2, QrCode, Share2, MapPin, Eye, EyeOff } from "lucide-react";
-
+import { PlusCircle, FileText, User, Heart, AlertTriangle, Phone, Sparkles, LogOut, Award, X, CheckCircle2, QrCode, Share2, MapPin, Eye, EyeOff, ShieldCheck, SlidersHorizontal, Star, Flag } from "lucide-react";
 
 const MUNICIPIOS = ["Yopal", "Aguazul", "Maní", "Tauramena"];
 const TIPOS_A = ["Habitación", "Casa", "Apartamento"];
 const TIPOS_V = ["Casa", "Apartamento", "Finca", "Lote"];
 const EXTRAS_U = ["Aire acondicionado", "Mascotas permitidas", "Zona de ropas", "Amoblada", "Tanque de agua", "Balcón"];
 const EXTRAS_R = ["Agua propia / Aljibe", "Pastos / Potreros", "Corral / Galpón", "Cerca a vía", "Esquinero / Plano"];
+const ETIQUETAS_POS = ["Buena atención", "Contesta rápido", "Igual que las fotos"];
+const ETIQUETAS_NEG = ["Mala atención", "No se parece a las fotos", "No admite mascotas", "No admite bebés", "Ya no está disponible"];
 
 const MUESTRAS = [
-  { id: "m1", estado: "activo", operacion: "Arriendo", tipo_inmueble: "Casa", municipio: "Yopal", barrio: "El Nogal", titulo: "Casa en arriendo en Yopal (El Nogal) - 3 Hab / 2 Baños", descripcion: "Casa en arriendo ubicada en Yopal, sector El Nogal. 3 habitaciones y 2 baños. Patio (Sí), Cocina (Sí), Sala (Sí), Comedor (Sí). Parqueadero: Carro.", precio: 1250000, whatsapp_contacto: "3100000001", habitaciones: 3, banos: 2, parqueadero: "Carro", fotos: ["https://unsplash.com"], perfiles: { insignia_oro: true } },
-  { id: "m2", estado: "activo", operacion: "Arriendo", tipo_inmueble: "Apartamento", municipio: "Aguazul", barrio: "Centro", titulo: "Apartamento en arriendo en Aguazul (Centro) - 2 Hab / 2 Baños", descripcion: "Apartamento en 2do piso en Centro, Aguazul. 2 habitaciones, 2 baños, Cocina (Sí), Sala (Sí), Comedor (Sí). Parqueadero: Moto.", precio: 750000, whatsapp_contacto: "3100000002", habitaciones: 2, banos: 2, parqueadero: "Moto", fotos: ["https://unsplash.com"], perfiles: { insignia_oro: true } },
-  { id: "m3", estado: "activo", operacion: "Arriendo", tipo_inmueble: "Habitación", es_hotel_mensual: true, municipio: "Maní", barrio: "La Esperanza", titulo: "Habitación Mensual Hotel en arriendo en Maní - 1 Hab / 1 Baño", descripcion: "Habitación tarifa mensual para trabajadores o contratistas en La Esperanza, Maní. Baño privado y servicios incluidos.", precio: 420000, whatsapp_contacto: "3100000003", habitaciones: 1, banos: 1, parqueadero: "Moto", fotos: ["https://unsplash.com"], perfiles: { insignia_oro: false } },
-  { id: "m4", estado: "activo", operacion: "Venta", tipo_inmueble: "Finca", municipio: "Tauramena", barrio: "Paso Cusiana", titulo: "Finca en venta en Tauramena (Paso Cusiana) - 15 ha", descripcion: "Finca en venta ubicada en Tauramena, vereda Paso Cusiana con 15 hectáreas, vivienda de 3 habitaciones, 2 baños y Cocina (Sí).", precio: 380000000, whatsapp_contacto: "3100000004", habitaciones: 3, banos: 2, parqueadero: "No", fotos: ["https://unsplash.com"], perfiles: { insignia_oro: true } },
-  { id: "m5", estado: "activo", operacion: "Venta", tipo_inmueble: "Lote", municipio: "Yopal", barrio: "La Niata", titulo: "Lote en venta en Yopal (La Niata) - 120 m²", descripcion: "Lote en venta en Yopal, sector La Niata de 120 m². Servicios instalados y escritura al día.", precio: 65000000, whatsapp_contacto: "3100000005", habitaciones: 0, banos: 0, parqueadero: "No", fotos: ["https://unsplash.com"], perfiles: { insignia_oro: true } }
+  { id: "m1", estado: "activo", operacion: "Arriendo", tipo_inmueble: "Casa", municipio: "Yopal", barrio: "El Nogal", titulo: "Casa en arriendo en Yopal (El Nogal) - 3 Hab / 2 Baños", descripcion: "Casa en arriendo ubicada en Yopal, sector El Nogal. 3 habitaciones y 2 baños. Patio (Sí), Cocina (Sí), Sala (Sí), Comedor (Sí). Parqueadero: Carro.", precio: 1250000, whatsapp_contacto: "3100000001", habitaciones: 3, banos: 2, patio: true, cocina: true, sala: true, comedor: true, parqueadero: "Carro", fotos: ["https://unsplash.com"], perfiles: { nombre: "Propietario Verificado", wa_verificado: true, insignia_oro: true } },
+  { id: "m2", estado: "activo", operacion: "Arriendo", tipo_inmueble: "Apartamento", municipio: "Aguazul", barrio: "Centro", titulo: "Apartamento en arriendo en Aguazul (Centro) - 2 Hab / 2 Baños", descripcion: "Apartamento en 2do piso en Centro, Aguazul. 2 habitaciones, 2 baños, Cocina (Sí), Sala (Sí), Comedor (Sí). Parqueadero: Moto.", precio: 750000, whatsapp_contacto: "3100000002", habitaciones: 2, banos: 2, patio: false, cocina: true, sala: true, comedor: true, parqueadero: "Moto", fotos: ["https://unsplash.com"], perfiles: { nombre: "Carlos Mendoza", wa_verificado: true, insignia_oro: false } },
+  { id: "m3", estado: "activo", operacion: "Arriendo", tipo_inmueble: "Habitación", es_hotel_mensual: true, municipio: "Maní", barrio: "La Esperanza", titulo: "Habitación Mensual Hotel en arriendo en Maní - 1 Hab / 1 Baño", descripcion: "Habitación tarifa mensual para trabajadores o contratistas en La Esperanza, Maní. Baño privado y servicios incluidos.", precio: 420000, whatsapp_contacto: "3100000003", habitaciones: 1, banos: 1, patio: false, cocina: false, sala: false, comedor: false, parqueadero: "Moto", fotos: ["https://unsplash.com"], perfiles: { nombre: "Hotel El Llano", wa_verificado: true, insignia_oro: true } },
+  { id: "m4", estado: "activo", operacion: "Venta", tipo_inmueble: "Finca", municipio: "Tauramena", barrio: "Paso Cusiana", titulo: "Finca en venta en Tauramena (Paso Cusiana) - 15 ha", descripcion: "Finca en venta ubicada en Tauramena, vereda Paso Cusiana con 15 hectáreas, vivienda de 3 habitaciones, 2 baños y Cocina (Sí).", precio: 380000000, whatsapp_contacto: "3100000004", habitaciones: 3, banos: 2, patio: true, cocina: true, sala: true, comedor: true, parqueadero: "No", fotos: ["https://unsplash.com"], perfiles: { nombre: "Fincas Casanare", wa_verificado: true, insignia_oro: true } },
+  { id: "m5", estado: "activo", operacion: "Venta", tipo_inmueble: "Lote", municipio: "Yopal", barrio: "La Niata", titulo: "Lote en venta en Yopal (La Niata) - 120 m²", descripcion: "Lote en venta en Yopal, sector La Niata de 120 m². Servicios instalados y escritura al día.", precio: 65000000, whatsapp_contacto: "3100000005", habitaciones: 0, banos: 0, patio: false, cocina: false, sala: false, comedor: false, parqueadero: "No", fotos: ["https://unsplash.com"], perfiles: { nombre: "Lotes Yopal", wa_verificado: true, insignia_oro: false } }
 ];
-
 export default function Home() {
   const [tab, setTab] = useState("explorar");
   const [session, setSession] = useState(null);
   const [perfil, setPerfil] = useState(null);
+  const [usuariosAdmin, setUsuariosAdmin] = useState([]);
   const [inmuebles, setInmuebles] = useState([]);
+  const [valoraciones, setValoraciones] = useState([]);
+  const [misContactos, setMisContactos] = useState([]);
   const [favoritos, setFavoritos] = useState([]);
   const [detalle, setDetalle] = useState(null);
-  const [asesorId, setAsesorId] = useState(null);
   const [avisoShare, setAvisoShare] = useState("");
 
   const [fOp, setFOp] = useState("Arriendo");
   const [fMun, setFMun] = useState("Yopal");
   const [fTipo, setFTipo] = useState("Casa");
+  const [fOrden, setFOrden] = useState("valoracion");
+  const [verMasFiltros, setVerMasFiltros] = useState(false);
   const [fHab, setFHab] = useState(0);
+  const [fBanos, setFBanos] = useState(0);
+  const [fParq, setFParq] = useState("todas");
+  const [fPatio, setFPatio] = useState(false);
+  const [fCocina, setFCocina] = useState(false);
+  const [fSala, setFSala] = useState(false);
+  const [fComedor, setFComedor] = useState(false);
   const [fModHab, setFModHab] = useState("todas");
-  const [fOrden, setFOrden] = useState("menor");
-  const [voz, setVoz] = useState("");
   const [alertaTel, setAlertaTel] = useState("");
   const [alertaOk, setAlertaOk] = useState(false);
+
+  const [verPanelVal, setVerPanelVal] = useState(false);
+  const [etiquetasSel, setEtiquetasSel] = useState([]);
+  const [enviandoVal, setEnviandoVal] = useState(false);
 
   const [op, setOp] = useState("Arriendo");
   const [tipo, setTipo] = useState("Casa");
@@ -73,6 +85,12 @@ export default function Home() {
   const [authPass, setAuthPass] = useState("");
   const [verPass, setVerPass] = useState(false);
   const [authMsg, setAuthMsg] = useState("");
+
+  const [slugEdit, setSlugEdit] = useState("");
+  const [temaEdit, setTemaEdit] = useState("claro");
+  const [colorEdit, setColorEdit] = useState("esmeralda");
+  const [logoFile, setLogoFile] = useState(null);
+  const [guardandoMarca, setGuardandoMarca] = useState(false);
   const [copiadoCat, setCopiadoCat] = useState(false);
 
   const [itemContrato, setItemContrato] = useState(null);
@@ -84,51 +102,103 @@ export default function Home() {
   const [cFecha, setCFecha] = useState("");
 
   const fmt = (n) => "$" + Number(n || 0).toLocaleString("es-CO");
+  const esAdmin = session?.user?.email === "jualopez17@gmail.com";
 
   useEffect(() => {
     cargar();
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("a")) setAsesorId(params.get("a"));
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
-      if (session?.user) cargarPerfil(session.user.id);
+      if (session?.user) cargarPerfil(session.user);
     });
     const { data: l } = supabase.auth.onAuthStateChange((_e, s) => {
       setSession(s);
-      if (s?.user) cargarPerfil(s.user.id);
-      else setPerfil(null);
+      if (s?.user) cargarPerfil(s.user);
+      else { setPerfil(null); setMisContactos([]); }
     });
     return () => l.subscription.unsubscribe();
   }, []);
 
-  async function cargarPerfil(id) {
-    const { data } = await supabase.from("perfiles").select("*").eq("id", id).single();
-    if (data) { setPerfil(data); if (data.whatsapp) setTel(data.whatsapp); if (data.nombre) setCDueno(data.nombre); }
+  async function cargarPerfil(user) {
+    const { data } = await supabase.from("perfiles").select("*").eq("id", user.id).single();
+    if (data) {
+      setPerfil(data);
+      if (data.whatsapp) setTel(data.whatsapp);
+      if (data.nombre) setCDueno(data.nombre);
+      setSlugEdit(data.slug || data.nombre?.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "");
+      setTemaEdit(data.tema || "claro");
+      setColorEdit(data.color_acento || "esmeralda");
+    }
+    const { data: conts } = await supabase.from("contactos_realizados").select("inmueble_id").eq("usuario_id", user.id);
+    if (conts) setMisContactos(conts.map((c) => c.inmueble_id));
+    if (user.email === "jualopez17@gmail.com") {
+      const { data: us } = await supabase.from("perfiles").select("*").order("creado_en", { ascending: false });
+      if (us) setUsuariosAdmin(us);
+    }
   }
 
   async function cargar() {
-    const { data } = await supabase.from("inmuebles").select("*, perfiles(nombre, insignia_oro)").order("creado_en", { ascending: false });
+    const { data } = await supabase.from("inmuebles").select("*, perfiles(nombre, wa_verificado, insignia_oro, slug)").order("creado_en", { ascending: false });
     const lista = data && data.length > 0 ? data : MUESTRAS;
     setInmuebles(lista);
+    const { data: vals } = await supabase.from("valoraciones").select("*");
+    if (vals) setValoraciones(vals);
     const pId = new URLSearchParams(window.location.search).get("p");
     if (pId) {
       const enc = lista.find((x) => String(x.id) === String(pId));
       if (enc) setDetalle(enc);
     }
   }
-
   function compartirItem(item, e) {
     if (e) e.stopPropagation();
     const url = window.location.origin + "/?p=" + item.id;
-    const texto = `Mira esta propiedad en ${item.municipio} por ${fmt(item.precio)} en ArriendoYVendo.com: `;
+    const texto = `🏡 *SE ${item.operacion.toUpperCase()} en ${item.municipio} (${item.barrio})* por *${fmt(item.precio)}*.\nTrato directo sin intermediarios en ArriendoYVendo.com 👇\n`;
     if (navigator.share) {
       navigator.share({ title: item.titulo, text: texto, url }).catch(() => {});
     } else {
       navigator.clipboard.writeText(texto + url);
-      setAvisoShare("¡Link copiado! Pégalo en tu Estado de WhatsApp o Facebook.");
+      setAvisoShare("¡Tarjeta lista copiada! Pégalo en tu Estado de WhatsApp o Facebook.");
       setTimeout(() => setAvisoShare(""), 3500);
     }
   }
+
+  async function contactarDueno(item) {
+    if (session?.user && !String(item.id).startsWith("m")) {
+      await supabase.from("contactos_realizados").upsert([{ inmueble_id: item.id, usuario_id: session.user.id }]);
+      if (!misContactos.includes(item.id)) setMisContactos([...misContactos, item.id]);
+    }
+    const msg = `Hola, vi tu anuncio en ArriendoYVendo.com: ${item.titulo} (${fmt(item.precio)})`;
+    window.open("https://wa.me" + item.whatsapp_contacto + "?text=" + encodeURIComponent(msg), "_blank");
+  }
+
+  async function enviarValoracion() {
+    if (!etiquetasSel.length || !detalle || !session?.user) return;
+    setEnviandoVal(true);
+    const esPos = etiquetasSel.some((t) => ETIQUETAS_POS.includes(t)) && !etiquetasSel.some((t) => ETIQUETAS_NEG.includes(t));
+    const { error } = await supabase.from("valoraciones").insert([{
+      inmueble_id: detalle.id, usuario_id: session.user.id, etiquetas: etiquetasSel, es_positiva: esPos
+    }]);
+    if (!error) {
+      if (etiquetasSel.includes("Ya no está disponible")) {
+        const yaNo = valoraciones.filter((v) => v.inmueble_id === detalle.id && v.etiquetas?.includes("Ya no está disponible")).length + 1;
+        if (yaNo >= 2) await supabase.from("inmuebles").update({ estado: "pausado" }).eq("id", detalle.id);
+      }
+      setEtiquetasSel([]);
+      setVerPanelVal(false);
+      cargar();
+    } else {
+      alert("Ya valoraste esta propiedad anteriormente.");
+    }
+    setEnviandoVal(false);
+  }
+
+  async function reportarInmueble(item) {
+    if (String(item.id).startsWith("m")) return alert("Anuncio de muestra.");
+    const nuevos = (item.reportes || 0) + 1;
+    await supabase.from("inmuebles").update({ reportes: nuevos, estado: nuevos >= 2 ? "pausado" : "activo" }).eq("id", item.id);
+    window.open("https://wa.me3164847433?text=" + encodeURIComponent(`🚨 Reporte de anuncio sospechoso en ArriendoYVendo: ${item.titulo} (ID: ${item.id})`), "_blank");
+    cargar();
+  }
+
   const titAuto = tipo === "Lote"
     ? `Lote en venta en ${mun}${barrio ? " (" + barrio + ")" : ""}${areaLote ? " - " + areaLote : ""}`
     : tipo === "Finca"
@@ -150,22 +220,6 @@ export default function Home() {
     const cond = `Parqueadero: ${parq}. Servicios: ${serv.toLowerCase()}. ${op === "Arriendo" ? `Contrato: ${hotel ? "Por mes" : contrato}.` : `Documentos: ${contrato}.`}`;
     return base + esp + cond + (extras.length ? ` Extras: ${extras.join(", ")}.` : "");
   };
-
-  function buscarVoz() {
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) return alert("Usa los filtros superiores en este navegador.");
-    const r = new SR();
-    r.lang = "es-CO";
-    r.onresult = (e) => {
-      const t = e.results.transcript.toLowerCase();
-      setVoz(t);
-      if (t.includes("venta")) setFOp("Venta");
-      if (t.includes("arriendo")) setFOp("Arriendo");
-      MUNICIPIOS.forEach((m) => { if (t.includes(m.toLowerCase())) setFMun(m); });
-    };
-    r.start();
-  }
-
   async function publicar(e) {
     e.preventDefault();
     if (!session) { alert("Inicia sesión para publicar."); return setTab("cuenta"); }
@@ -192,11 +246,18 @@ export default function Home() {
     if (error) return alert(error.message);
     setCreado(data); setBarrio(""); setDir(""); setFotos([]); cargar();
   }
+
   async function handleAuth(e) {
     e.preventDefault();
+    setAuthMsg("");
     if (authModo === "registro") {
-      const { error } = await supabase.auth.signUp({ email: authEmail, password: authPass, options: { data: { full_name: authNombre, whatsapp: authWhatsapp } } });
-      setAuthMsg(error ? error.message : "¡Cuenta creada! Ya puedes entrar.");
+      const cel = authWhatsapp.replace(/\D/g, "");
+      if (cel.length !== 10 || !cel.startsWith("3")) return setAuthMsg("Ingresa un WhatsApp válido de Colombia (10 dígitos empezando por 3).");
+      const { data, error } = await supabase.auth.signUp({ email: authEmail, password: authPass, options: { data: { full_name: authNombre, whatsapp: cel } } });
+      if (error) return setAuthMsg(error.message);
+      if (data?.user) await supabase.from("perfiles").update({ whatsapp: cel, nombre: authNombre }).eq("id", data.user.id);
+      if (data?.session) setTab("explorar");
+      else { setAuthModo("login"); setAuthMsg("¡Cuenta creada! Inicia sesión ahora."); }
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email: authEmail, password: authPass });
       if (error) setAuthMsg("Correo o clave incorrectos.");
@@ -204,17 +265,37 @@ export default function Home() {
     }
   }
 
-  const activos = inmuebles.filter((i) => i.estado === "activo");
-  const filtrados = (asesorId ? activos.filter((i) => i.usuario_id === asesorId) : activos)
-    .filter((i) => asesorId || (i.operacion === fOp && i.municipio === fMun && i.tipo_inmueble === fTipo))
-    .filter((i) => asesorId || fTipo === "Lote" || fTipo === "Habitación" || (i.habitaciones || 0) >= fHab)
-    .filter((i) => asesorId || fTipo !== "Habitación" || fModHab === "todas" || (fModHab === "hotel" ? i.es_hotel_mensual : !i.es_hotel_mensual))
-    .filter((i) => !voz || i.titulo.toLowerCase().includes(voz) || i.barrio.toLowerCase().includes(voz))
-    .sort((a, b) => fOrden === "menor" ? a.precio - b.precio : fOrden === "mayor" ? b.precio - a.precio : 0);
+  const scoreVal = (id) => {
+    const vs = valoraciones.filter((v) => v.inmueble_id === id);
+    if (!vs.length) return { total: 0, pct: 0 };
+    const pos = vs.filter((v) => v.es_positiva).length;
+    return { total: vs.length, pct: Math.round((pos / vs.length) * 100) };
+  };
 
+  const activos = inmuebles.filter((i) => i.estado === "activo");
+  const filtrados = activos
+    .filter((i) => i.operacion === fOp && i.municipio === fMun && i.tipo_inmueble === fTipo)
+    .filter((i) => fTipo === "Lote" || fHab === 0 || (fHab === 4 ? (i.habitaciones || 0) >= 4 : (i.habitaciones || 0) === fHab))
+    .filter((i) => fTipo === "Lote" || fBanos === 0 || (fBanos === 3 ? (i.banos || 0) >= 3 : (i.banos || 0) === fBanos))
+    .filter((i) => fTipo === "Lote" || fTipo === "Finca" || fParq === "todas" || i.parqueadero === fParq)
+    .filter((i) => !fPatio || i.patio)
+    .filter((i) => !fCocina || i.cocina)
+    .filter((i) => !fSala || i.sala)
+    .filter((i) => !fComedor || i.comedor)
+    .filter((i) => fTipo !== "Habitación" || fModHab === "todas" || (fModHab === "hotel" ? i.es_hotel_mensual : !i.es_hotel_mensual))
+    .sort((a, b) => {
+      const oroA = a.perfiles?.insignia_oro ? 1 : 0;
+      const oroB = b.perfiles?.insignia_oro ? 1 : 0;
+      if (oroB !== oroA) return oroB - oroA;
+      if (fOrden === "valoracion") return scoreVal(b.id).total - scoreVal(a.id).total;
+      if (fOrden === "menor") return a.precio - b.precio;
+      if (fOrden === "mayor") return b.precio - a.precio;
+      return 0;
+    });
+
+  const cantExtra = (fHab ? 1 : 0) + (fBanos ? 1 : 0) + (fParq !== "todas" ? 1 : 0) + (fPatio ? 1 : 0) + (fCocina ? 1 : 0) + (fSala ? 1 : 0) + (fComedor ? 1 : 0) + (fModHab !== "todas" ? 1 : 0);
   const misInmuebles = session ? inmuebles.filter((i) => i.usuario_id === session.user.id) : [];
   const misCerrados = misInmuebles.filter((i) => i.estado === "arrendado" || i.estado === "vendido");
-
   return (
     <div className="min-h-screen pb-20 md:pb-10 bg-[#F8FAFC]">
       {avisoShare && (
@@ -225,7 +306,7 @@ export default function Home() {
 
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
         <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-          <button onClick={() => { setAsesorId(null); setTab("explorar"); }} className="flex items-center gap-2.5">
+          <button onClick={() => setTab("explorar")} className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-[#059669] text-white flex items-center justify-center font-extrabold shadow-sm">AV</div>
             <div className="text-left">
               <span className="font-extrabold text-lg tracking-tight">Arriendo<span className="text-[#059669]">y</span>Vendo</span>
@@ -243,71 +324,104 @@ export default function Home() {
 
       {tab === "explorar" && (
         <main className="max-w-6xl mx-auto px-4 pt-6">
-          {asesorId ? (
-            <div className="max-w-4xl mx-auto mb-6 bg-white border-2 border-[#059669] rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-sm">
-              <div>
-                <span className="text-[10px] font-extrabold uppercase bg-emerald-50 text-[#059669] px-2.5 py-0.5 rounded-full">Catálogo Web Exclusivo</span>
-                <h2 className="text-lg font-extrabold text-[#0F172A] mt-1">Portafolio de {filtrados[0]?.perfiles?.nombre || "Asesor / Propietario"} ({filtrados.length} disponibles)</h2>
-              </div>
-              <div className="flex gap-2">
-                {filtrados[0]?.whatsapp_contacto && (
-                  <a href={"https://wa.me" + filtrados[0].whatsapp_contacto} target="_blank" rel="noreferrer" className="bg-[#059669] text-white text-xs font-extrabold px-4 py-2.5 rounded-xl">💬 WhatsApp Directo</a>
-                )}
-                <button onClick={() => { setAsesorId(null); window.history.replaceState({}, "", "/"); }} className="bg-slate-100 text-slate-700 text-xs font-bold px-3 py-2.5 rounded-xl">Ver todo el portal</button>
+          <div className="max-w-2xl mx-auto mb-6">
+            <div className="flex justify-center mb-3">
+              <div className="inline-flex bg-slate-200/80 p-1 rounded-full">
+                {["Arriendo", "Venta"].map((x) => (
+                  <button key={x} onClick={() => { setFOp(x); setFTipo("Casa"); }} className={"px-6 py-1.5 rounded-full text-xs font-extrabold transition " + (fOp === x ? "bg-[#059669] text-white shadow-sm" : "text-slate-600")}>{x}</button>
+                ))}
               </div>
             </div>
-          ) : (
-            <div className="max-w-3xl mx-auto mb-6">
-              <div className="flex justify-center mb-3">
-                <div className="inline-flex bg-slate-200/80 p-1 rounded-full">
-                  {["Arriendo", "Venta"].map((x) => (
-                    <button key={x} onClick={() => { setFOp(x); setFTipo("Casa"); }} className={"px-6 py-1.5 rounded-full text-xs font-extrabold transition " + (fOp === x ? "bg-[#059669] text-white shadow-sm" : "text-slate-600")}>{x}</button>
-                  ))}
-                </div>
-              </div>
 
-              <div className="bg-white rounded-2xl md:rounded-full border border-slate-200 shadow-md p-2 grid grid-cols-2 md:grid-cols-12 gap-2 items-center">
-                <div className="md:col-span-3 px-3 py-1 border-r border-slate-100">
-                  <span className="block text-[10px] font-extrabold uppercase text-slate-400">Municipio</span>
-                  <select value={fMun} onChange={(e) => setFMun(e.target.value)} className="w-full text-xs font-bold text-[#0F172A] bg-transparent outline-none">
-                    {MUNICIPIOS.map((m) => <option key={m} value={m}>{m}</option>)}
-                  </select>
-                </div>
-                <div className="md:col-span-3 px-3 py-1 md:border-r border-slate-100">
-                  <span className="block text-[10px] font-extrabold uppercase text-slate-400">Tipo</span>
-                  <select value={fTipo} onChange={(e) => setFTipo(e.target.value)} className="w-full text-xs font-bold text-[#0F172A] bg-transparent outline-none">
-                    {(fOp === "Arriendo" ? TIPOS_A : TIPOS_V).map((t) => <option key={t} value={t}>{t}</option>)}
-                  </select>
-                </div>
-                {fTipo === "Habitación" && (
-                  <div className="md:col-span-2 px-3 py-1 border-r border-slate-100">
-                    <span className="block text-[10px] font-extrabold uppercase text-slate-400">Modalidad</span>
-                    <select value={fModHab} onChange={(e) => setFModHab(e.target.value)} className="w-full text-xs font-bold text-[#0F172A] bg-transparent outline-none">
-                      <option value="todas">Todas</option><option value="familia">Casa familia</option><option value="hotel">Hotel mensual</option>
-                    </select>
-                  </div>
-                )}
-                {fTipo !== "Lote" && fTipo !== "Habitación" && (
-                  <div className="md:col-span-2 px-3 py-1 border-r border-slate-100">
-                    <span className="block text-[10px] font-extrabold uppercase text-slate-400">Habitaciones</span>
-                    <select value={fHab} onChange={(e) => setFHab(Number(e.target.value))} className="w-full text-xs font-bold text-[#0F172A] bg-transparent outline-none">
-                      <option value={0}>Cualquiera</option><option value={1}>1+ Hab</option><option value={2}>2+ Hab</option><option value={3}>3+ Hab</option>
-                    </select>
-                  </div>
-                )}
-                <div className={(fTipo === "Lote" ? "col-span-2 md:col-span-4" : "md:col-span-2") + " px-3 py-1"}>
-                  <span className="block text-[10px] font-extrabold uppercase text-slate-400">Ordenar</span>
-                  <select value={fOrden} onChange={(e) => setFOrden(e.target.value)} className="w-full text-xs font-bold text-[#0F172A] bg-transparent outline-none">
-                    <option value="menor">Menor precio</option><option value="mayor">Mayor precio</option><option value="recientes">Más recientes</option>
-                  </select>
-                </div>
-                <div className="col-span-2 flex items-center justify-center md:justify-end gap-2 pr-1">
-                  <button onClick={buscarVoz} className="w-9 h-9 rounded-full bg-emerald-50 text-[#059669] flex items-center justify-center"><Mic className="w-4 h-4" /></button>
-                  <div className="w-9 h-9 rounded-full bg-[#059669] text-white flex items-center justify-center"><Search className="w-4 h-4" /></div>
-                </div>
+            <div className="bg-white rounded-2xl md:rounded-full border border-slate-200 shadow-md p-2 grid grid-cols-3 gap-2 items-center">
+              <div className="px-4 py-1 border-r border-slate-100">
+                <span className="block text-[10px] font-extrabold uppercase text-slate-400">Municipio</span>
+                <select value={fMun} onChange={(e) => setFMun(e.target.value)} className="w-full text-xs font-bold text-[#0F172A] bg-transparent outline-none">
+                  {MUNICIPIOS.map((m) => <option key={m} value={m}>{m}</option>)}
+                </select>
+              </div>
+              <div className="px-4 py-1 border-r border-slate-100">
+                <span className="block text-[10px] font-extrabold uppercase text-slate-400">Tipo</span>
+                <select value={fTipo} onChange={(e) => { setFTipo(e.target.value); setFHab(0); setFBanos(0); setFParq("todas"); }} className="w-full text-xs font-bold text-[#0F172A] bg-transparent outline-none">
+                  {(fOp === "Arriendo" ? TIPOS_A : TIPOS_V).map((t) => <option key={t} value={t}>{t}</option>)}
+                </select>
+              </div>
+              <div className="px-4 py-1">
+                <span className="block text-[10px] font-extrabold uppercase text-slate-400">Ordenar</span>
+                <select value={fOrden} onChange={(e) => setFOrden(e.target.value)} className="w-full text-xs font-bold text-[#0F172A] bg-transparent outline-none">
+                  <option value="valoracion">Mejor valoración</option>
+                  <option value="menor">Menor precio</option>
+                  <option value="mayor">Mayor precio</option>
+                  <option value="recientes">Más recientes</option>
+                </select>
               </div>
             </div>
-          )}
+
+            {fTipo !== "Lote" && (
+              <div className="mt-4 pl-2">
+                <button type="button" onClick={() => setVerMasFiltros(!verMasFiltros)} className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-[#059669] bg-white border border-slate-200 px-3 py-1.5 rounded-full shadow-sm">
+                  <SlidersHorizontal className="w-3.5 h-3.5 text-[#059669]" /> Más filtros {cantExtra > 0 ? `(${cantExtra})` : ""}
+                </button>
+                {verMasFiltros && (
+                  <div className="mt-3 bg-white border border-slate-200 rounded-2xl p-4 shadow-md space-y-3 text-xs">
+                    <div>
+                      <span className="block text-[10px] font-extrabold uppercase text-slate-400 mb-1">Habitaciones</span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {[{ l: "Cualquiera", v: 0 }, { l: "1", v: 1 }, { l: "2", v: 2 }, { l: "3", v: 3 }, { l: "4+", v: 4 }].map((x) => (
+                          <button key={x.v} type="button" onClick={() => setFHab(x.v)} className={"px-3 py-1 rounded-lg font-bold border " + (fHab === x.v ? "bg-[#059669] text-white border-[#059669]" : "bg-slate-50 text-slate-600 border-slate-200")}>{x.l}</button>
+                        ))}
+                      </div>
+                    </div>
+                    <div>
+                      <span className="block text-[10px] font-extrabold uppercase text-slate-400 mb-1">Baños</span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {[{ l: "Cualquiera", v: 0 }, { l: "1", v: 1 }, { l: "2", v: 2 }, { l: "3+", v: 3 }].map((x) => (
+                          <button key={x.v} type="button" onClick={() => setFBanos(x.v)} className={"px-3 py-1 rounded-lg font-bold border " + (fBanos === x.v ? "bg-[#059669] text-white border-[#059669]" : "bg-slate-50 text-slate-600 border-slate-200")}>{x.l}</button>
+                        ))}
+                      </div>
+                    </div>
+                    {fTipo !== "Finca" && (
+                      <div>
+                        <span className="block text-[10px] font-extrabold uppercase text-slate-400 mb-1">Parqueadero</span>
+                        <div className="flex flex-wrap gap-1.5">
+                          {[{ l: "Cualquiera", v: "todas" }, { l: "Carro", v: "Carro" }, { l: "Moto", v: "Moto" }].map((x) => (
+                            <button key={x.v} type="button" onClick={() => setFParq(x.v)} className={"px-3 py-1 rounded-lg font-bold border " + (fParq === x.v ? "bg-[#059669] text-white border-[#059669]" : "bg-slate-50 text-slate-600 border-slate-200")}>{x.l}</button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    <div>
+                      <span className="block text-[10px] font-extrabold uppercase text-slate-400 mb-1">Áreas incluidas</span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {[
+                          { l: "Patio", v: fPatio, s: setFPatio },
+                          { l: "Cocina", v: fCocina, s: setFCocina },
+                          { l: "Sala", v: fSala, s: setFSala },
+                          { l: "Comedor", v: fComedor, s: setFComedor }
+                        ].map((x) => (
+                          <button key={x.l} type="button" onClick={() => x.s(!x.v)} className={"px-3 py-1 rounded-lg font-bold border " + (x.v ? "bg-[#059669] text-white border-[#059669]" : "bg-slate-50 text-slate-600 border-slate-200")}>{x.l}</button>
+                        ))}
+                      </div>
+                    </div>
+                    {fTipo === "Habitación" && (
+                      <div>
+                        <span className="block text-[10px] font-extrabold uppercase text-slate-400 mb-1">Modalidad</span>
+                        <div className="flex flex-wrap gap-1.5">
+                          {[{ l: "Todas", v: "todas" }, { l: "Casa familia", v: "familia" }, { l: "Hotel mensual", v: "hotel" }].map((x) => (
+                            <button key={x.v} type="button" onClick={() => setFModHab(x.v)} className={"px-3 py-1 rounded-lg font-bold border " + (fModHab === x.v ? "bg-[#059669] text-white border-[#059669]" : "bg-slate-50 text-slate-600 border-slate-200")}>{x.l}</button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    <div className="flex justify-between pt-2 border-t">
+                      <button type="button" onClick={() => { setFHab(0); setFBanos(0); setFParq("todas"); setFPatio(false); setFCocina(false); setFSala(false); setFComedor(false); setFModHab("todas"); }} className="text-slate-500 font-bold">Limpiar</button>
+                      <button type="button" onClick={() => setVerMasFiltros(false)} className="bg-[#059669] text-white font-bold px-4 py-1 rounded-lg">Listo</button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
           {filtrados.length === 0 ? (
             <div className="bg-white rounded-2xl border p-6 text-center max-w-md mx-auto">
               <Sparkles className="w-8 h-8 text-[#059669] mx-auto mb-2" />
@@ -321,74 +435,143 @@ export default function Home() {
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {filtrados.map((item) => (
-                <div key={item.id} onClick={() => setDetalle(item)} className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-lg transition cursor-pointer group">
-                  <div className="relative h-52 bg-slate-200 overflow-hidden">
-                    <img src={item.fotos?.[0] || "https://unsplash.com"} alt={item.titulo} className="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
-                    <span className="absolute top-3 left-3 bg-[#0F172A]/85 backdrop-blur text-white text-[11px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1">
-                      <MapPin className="w-3 h-3 text-[#059669]" /> {item.municipio} · {item.barrio}
-                    </span>
-                    <div className="absolute top-3 right-3 flex gap-1.5">
-                      <button onClick={(e) => compartirItem(item, e)} title="Compartir en redes" className="w-8 h-8 rounded-full bg-white/95 flex items-center justify-center shadow hover:bg-emerald-50">
-                        <Share2 className="w-4 h-4 text-[#059669]" />
-                      </button>
-                      <button onClick={(e) => { e.stopPropagation(); setFavoritos(favoritos.includes(item.id) ? favoritos.filter((f) => f !== item.id) : [...favoritos, item.id]); }} className="w-8 h-8 rounded-full bg-white/95 flex items-center justify-center shadow">
-                        <Heart className={"w-4 h-4 " + (favoritos.includes(item.id) ? "fill-red-500 text-red-500" : "text-slate-600")} />
-                      </button>
-                    </div>
-                    <span className="absolute bottom-2.5 left-3 bg-black/60 text-white text-[10px] font-semibold px-2 py-0.5 rounded">ArriendoYVendo · {item.whatsapp_contacto}</span>
-                  </div>
-                  <div className="p-4">
-                    <div className="flex justify-between items-center">
-                      <p className="text-xl font-extrabold text-[#059669]">{fmt(item.precio)}<span className="text-xs font-normal text-slate-400">{item.operacion === "Arriendo" ? "/mes" : ""}</span></p>
-                      {item.perfiles?.insignia_oro && <span className="text-[10px] font-bold bg-amber-50 text-[#D97706] border border-amber-200 px-2 py-0.5 rounded-full flex items-center gap-1"><Award className="w-3 h-3" /> Oro</span>}
-                    </div>
-                    <h3 className="font-bold text-sm text-[#0F172A] mt-1 line-clamp-1">{item.titulo}</h3>
-                    {item.habitaciones > 0 && (
-                      <div className="flex gap-2 mt-2.5 text-[11px] font-semibold text-slate-500">
-                        <span className="bg-slate-100 px-2 py-0.5 rounded-md">{item.habitaciones} Hab</span>
-                        <span className="bg-slate-100 px-2 py-0.5 rounded-md">{item.banos} Baños</span>
-                        {item.parqueadero && item.parqueadero !== "No" && <span className="bg-slate-100 px-2 py-0.5 rounded-md">Parq: {item.parqueadero}</span>}
+              {filtrados.map((item) => {
+                const sv = scoreVal(item.id);
+                return (
+                  <div key={item.id} onClick={() => { setDetalle(item); setVerPanelVal(false); setEtiquetasSel([]); }} className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-lg transition cursor-pointer group">
+                    <div className="relative h-52 bg-slate-200 overflow-hidden">
+                      <img src={item.fotos?.[0] || "https://unsplash.com"} alt={item.titulo} className="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+                      <span className="absolute top-3 left-3 bg-[#0F172A]/85 backdrop-blur text-white text-[11px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1">
+                        <MapPin className="w-3 h-3 text-[#059669]" /> {item.municipio} · {item.barrio}
+                      </span>
+                      <div className="absolute top-3 right-3 flex gap-1.5">
+                        <button onClick={(e) => compartirItem(item, e)} title="Compartir en redes" className="w-8 h-8 rounded-full bg-white/95 flex items-center justify-center shadow hover:bg-emerald-50">
+                          <Share2 className="w-4 h-4 text-[#059669]" />
+                        </button>
+                        <button onClick={(e) => { e.stopPropagation(); setFavoritos(favoritos.includes(item.id) ? favoritos.filter((f) => f !== item.id) : [...favoritos, item.id]); }} className="w-8 h-8 rounded-full bg-white/95 flex items-center justify-center shadow">
+                          <Heart className={"w-4 h-4 " + (favoritos.includes(item.id) ? "fill-red-500 text-red-500" : "text-slate-600")} />
+                        </button>
                       </div>
-                    )}
+                      <span className="absolute bottom-2.5 left-3 bg-black/60 text-white text-[10px] font-semibold px-2 py-0.5 rounded">ArriendoYVendo · {item.whatsapp_contacto}</span>
+                    </div>
+                    <div className="p-4">
+                      <div className="flex justify-between items-center">
+                        <p className="text-xl font-extrabold text-[#059669]">{fmt(item.precio)}<span className="text-xs font-normal text-slate-400">{item.operacion === "Arriendo" ? "/mes" : ""}</span></p>
+                        {sv.total > 0 && (
+                          <span className="text-xs font-extrabold text-amber-600 flex items-center gap-1 bg-amber-50 px-2 py-0.5 rounded-full">
+                            <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500" /> {sv.pct}% ({sv.total})
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap gap-1.5 mt-1">
+                        {item.perfiles?.insignia_oro && <span className="text-[10px] font-bold bg-amber-50 text-[#D97706] border border-amber-200 px-2 py-0.5 rounded-full flex items-center gap-1"><Award className="w-3 h-3" /> Insignia Oro</span>}
+                        {item.perfiles?.wa_verificado && <span className="text-[10px] font-bold bg-emerald-50 text-[#059669] border border-emerald-200 px-2 py-0.5 rounded-full flex items-center gap-1"><ShieldCheck className="w-3 h-3" /> WA Verificado</span>}
+                      </div>
+                      <h3 className="font-bold text-sm text-[#0F172A] mt-1.5 line-clamp-1">{item.titulo}</h3>
+                      {item.habitaciones > 0 && (
+                        <div className="flex gap-2 mt-2.5 text-[11px] font-semibold text-slate-500">
+                          <span className="bg-slate-100 px-2 py-0.5 rounded-md">{item.habitaciones} Hab</span>
+                          <span className="bg-slate-100 px-2 py-0.5 rounded-md">{item.banos} Baños</span>
+                          {item.parqueadero && item.parqueadero !== "No" && <span className="bg-slate-100 px-2 py-0.5 rounded-md">Parq: {item.parqueadero}</span>}
+                        </div>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </main>
       )}
 
-      {detalle && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-xl">
-            <div className="relative h-56">
-              <img src={detalle.fotos?.[0] || "https://unsplash.com"} alt="" className="w-full h-full object-cover" />
-              <button onClick={() => { setDetalle(null); window.history.replaceState({}, "", "/"); }} className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white flex items-center justify-center shadow"><X className="w-4 h-4" /></button>
-            </div>
-            <div className="p-5 space-y-3">
-              <div className="flex justify-between items-center">
-                <span className="text-xs font-bold text-[#059669]">{detalle.municipio} · {detalle.barrio}</span>
-                <span className="text-xl font-black text-[#059669]">{fmt(detalle.precio)}</span>
+      {detalle && (() => {
+        const valsDet = valoraciones.filter((v) => v.inmueble_id === detalle.id);
+        const conteoEtiq = {};
+        valsDet.forEach((v) => (v.etiquetas || []).forEach((e) => { conteoEtiq[e] = (conteoEtiq[e] || 0) + 1; }));
+        const yaContacte = misContactos.includes(detalle.id);
+        return (
+          <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 overflow-y-auto">
+            <div className="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-xl my-auto">
+              <div className="relative h-52">
+                <img src={detalle.fotos?.[0] || "https://unsplash.com"} alt="" className="w-full h-full object-cover" />
+                <button onClick={() => { setDetalle(null); window.history.replaceState({}, "", "/"); }} className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white flex items-center justify-center shadow"><X className="w-4 h-4" /></button>
               </div>
-              <h2 className="font-extrabold text-base">{detalle.titulo}</h2>
-              <p className="text-xs text-slate-600 leading-relaxed">{detalle.descripcion}</p>
-              <div className="bg-red-50 border border-red-200 rounded-xl p-2.5 flex gap-2 text-[11px] text-red-900">
-                <AlertTriangle className="w-4 h-4 text-[#DC2626] shrink-0" />
-                <span>Nunca transfieras dinero por Nequi para "apartar" sin visitar el inmueble primero.</span>
-              </div>
-              <div className="grid grid-cols-12 gap-2">
-                <a href={"https://wa.me" + detalle.whatsapp_contacto + "?text=" + encodeURIComponent("Hola, vi tu anuncio en ArriendoYVendo.com: " + detalle.titulo)} target="_blank" rel="noreferrer" className="col-span-8 bg-[#059669] hover:bg-[#047857] text-white font-extrabold py-3 rounded-xl text-xs flex items-center justify-center gap-1.5">
-                  <Phone className="w-4 h-4" /> Contactar al Dueño
-                </a>
-                <button onClick={(e) => compartirItem(detalle, e)} className="col-span-4 bg-slate-100 hover:bg-slate-200 text-[#0F172A] font-extrabold py-3 rounded-xl text-xs flex items-center justify-center gap-1">
-                  <Share2 className="w-4 h-4 text-[#059669]" /> Compartir
-                </button>
+              <div className="p-5 space-y-3">
+                <div className="flex justify-between items-center">
+                  <span className="text-xs font-bold text-[#059669]">{detalle.municipio} · {detalle.barrio}</span>
+                  <span className="text-xl font-black text-[#059669]">{fmt(detalle.precio)}</span>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {detalle.perfiles?.insignia_oro && <span className="text-[10px] font-bold bg-amber-50 text-[#D97706] border border-amber-200 px-2 py-0.5 rounded-full">🏅 Insignia Oro</span>}
+                  {detalle.perfiles?.wa_verificado && <span className="text-[10px] font-bold bg-emerald-50 text-[#059669] border border-emerald-200 px-2 py-0.5 rounded-full">✅ Casa Verificada por WhatsApp</span>}
+                </div>
+                <h2 className="font-extrabold text-base">{detalle.titulo}</h2>
+                <p className="text-xs text-slate-600 leading-relaxed">{detalle.descripcion}</p>
+                <div className="bg-red-50 border border-red-200 rounded-xl p-2.5 flex gap-2 text-[11px] text-red-900">
+                  <AlertTriangle className="w-4 h-4 text-[#DC2626] shrink-0" />
+                  <span>Nunca transfieras dinero por Nequi para "apartar" sin visitar el inmueble primero.</span>
+                </div>
+                <div className="grid grid-cols-12 gap-2">
+                  <button onClick={() => contactarDueno(detalle)} className="col-span-7 bg-[#059669] hover:bg-[#047857] text-white font-extrabold py-3 rounded-xl text-xs flex items-center justify-center gap-1.5">
+                    <Phone className="w-4 h-4" /> Contactar al Dueño
+                  </button>
+                  <button onClick={(e) => compartirItem(detalle, e)} className="col-span-3 bg-slate-100 hover:bg-slate-200 text-[#0F172A] font-extrabold py-3 rounded-xl text-xs flex items-center justify-center gap-1">
+                    <Share2 className="w-4 h-4 text-[#059669]" /> Compartir
+                  </button>
+                  <button onClick={() => reportarInmueble(detalle)} title="Reportar" className="col-span-2 bg-red-50 hover:bg-red-100 text-red-600 font-extrabold py-3 rounded-xl text-xs flex items-center justify-center">
+                    <Flag className="w-4 h-4" />
+                  </button>
+                </div>
+
+                {Object.keys(conteoEtiq).length > 0 && (
+                  <div className="bg-slate-50 border rounded-xl p-3 space-y-1.5">
+                    <span className="block text-[10px] font-extrabold uppercase text-slate-400">Experiencias verificadas ({valsDet.length})</span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {Object.entries(conteoEtiq).map(([k, cnt]) => (
+                        <span key={k} className={"text-[11px] font-bold px-2.5 py-0.5 rounded-full " + (ETIQUETAS_POS.includes(k) ? "bg-emerald-50 text-[#059669]" : "bg-amber-50 text-amber-800")}>{k} ({cnt})</span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="border-t pt-2.5 text-[11px]">
+                  {!session ? (
+                    <div className="flex items-center justify-between text-slate-500">
+                      <span>🔒 Inicia sesión, verifica tu WA y contacta al dueño para valorar.</span>
+                      <button onClick={() => { setDetalle(null); setTab("cuenta"); }} className="font-extrabold text-[#059669] shrink-0 ml-2">Entrar →</button>
+                    </div>
+                  ) : !perfil?.wa_verificado ? (
+                    <div className="flex items-center justify-between text-slate-500">
+                      <span>🛡️ Si quieres valorar, primero verifica tu WhatsApp en tu Cuenta.</span>
+                      <button onClick={() => { setDetalle(null); setTab("cuenta"); }} className="font-extrabold text-[#059669] shrink-0 ml-2">Verificar →</button>
+                    </div>
+                  ) : !yaContacte ? (
+                    <p className="text-slate-500">💬 Ya estás verificado. Primero contacta al dueño por WhatsApp arriba para poder valorar.</p>
+                  ) : (
+                    <div>
+                      <button onClick={() => setVerPanelVal(!verPanelVal)} className="font-extrabold text-[#059669] flex items-center gap-1">
+                        ⭐ Valorar experiencia con esta propiedad {verPanelVal ? "▴" : "▾"}
+                      </button>
+                      {verPanelVal && (
+                        <div className="mt-2 bg-slate-50 border rounded-xl p-3 space-y-2">
+                          <div className="flex flex-wrap gap-1.5">
+                            {[...ETIQUETAS_POS, ...ETIQUETAS_NEG].map((et) => (
+                              <button key={et} type="button" onClick={() => setEtiquetasSel(etiquetasSel.includes(et) ? etiquetasSel.filter((x) => x !== et) : [...etiquetasSel, et])} className={"px-2.5 py-1 rounded-lg font-bold border " + (etiquetasSel.includes(et) ? "bg-[#059669] text-white border-[#059669]" : "bg-white text-slate-600")}>{et}</button>
+                            ))}
+                          </div>
+                          <button onClick={enviarValoracion} disabled={enviandoVal || !etiquetasSel.length} className="w-full bg-[#0F172A] text-white font-bold py-2 rounded-lg">
+                            {enviandoVal ? "Guardando..." : "Guardar valoración"}
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
       {tab === "publicar" && (
         <main className="max-w-xl mx-auto px-4 pt-6">
           {creado ? (
@@ -685,17 +868,16 @@ export default function Home() {
               {authModo === "registro" && (
                 <>
                   <input required placeholder="Nombre completo o Hotel" value={authNombre} onChange={(e) => setAuthNombre(e.target.value)} className="w-full text-xs border rounded-xl p-3" />
-                  <input required placeholder="WhatsApp" value={authWhatsapp} onChange={(e) => setAuthWhatsapp(e.target.value)} className="w-full text-xs border rounded-xl p-3" />
+                  <input type="tel" required placeholder="WhatsApp Colombia (Ej. 3101234567)" value={authWhatsapp} onChange={(e) => setAuthWhatsapp(e.target.value)} className="w-full text-xs border rounded-xl p-3" />
                 </>
               )}
               <input type="email" required placeholder="Correo electrónico" value={authEmail} onChange={(e) => setAuthEmail(e.target.value)} className="w-full text-xs border rounded-xl p-3" />
               <div className="relative flex items-center border rounded-xl pr-3">
-              <input type={verPass ? "text" : "password"} required placeholder="Contraseña (mínimo 6 caracteres)" value={authPass} onChange={(e) => setAuthPass(e.target.value)} className="w-full text-xs p-3 outline-none rounded-xl" />
-              <button type="button" onClick={() => setVerPass(!verPass)} className="text-slate-400 hover:text-slate-700">
-              {verPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-              </button>
+                <input type={verPass ? "text" : "password"} required placeholder="Contraseña (mínimo 6 caracteres)" value={authPass} onChange={(e) => setAuthPass(e.target.value)} className="w-full text-xs p-3 outline-none rounded-xl" />
+                <button type="button" onClick={() => setVerPass(!verPass)} className="text-slate-400 hover:text-slate-700">
+                  {verPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
               </div>
-
               {authMsg && <p className="text-xs font-bold text-[#059669]">{authMsg}</p>}
               <button className="w-full bg-[#059669] text-white font-extrabold py-3 rounded-xl text-sm">{authModo === "login" ? "Entrar" : "Registrarme Gratis"}</button>
               <button type="button" onClick={() => setAuthModo(authModo === "login" ? "registro" : "login")} className="w-full text-xs font-bold text-[#059669] text-center">
@@ -704,27 +886,112 @@ export default function Home() {
             </form>
           ) : (
             <div className="space-y-4">
-              <div className="bg-white rounded-2xl border p-5 flex justify-between items-center">
-                <div>
-                  <h2 className="font-extrabold text-sm">{perfil?.nombre || session.user.email}</h2>
-                  <p className="text-xs text-slate-500">{session.user.email}</p>
+              <div className="bg-white rounded-2xl border p-5 space-y-3">
+                <div className="flex justify-between items-center">
+                  <div>
+                    <h2 className="font-extrabold text-sm">{perfil?.nombre || session.user.email}</h2>
+                    <p className="text-xs text-slate-500">{perfil?.whatsapp || session.user.email}</p>
+                  </div>
+                  <button onClick={() => supabase.auth.signOut()} className="text-xs font-bold text-red-600 flex items-center gap-1"><LogOut className="w-4 h-4" /> Salir</button>
                 </div>
-                <button onClick={() => supabase.auth.signOut()} className="text-xs font-bold text-red-600 flex items-center gap-1"><LogOut className="w-4 h-4" /> Salir</button>
+
+                <div className="border-t pt-3 space-y-2 text-xs">
+                  <span className="block text-[10px] font-extrabold uppercase text-slate-400">Nivel de Confianza de tu Cuenta</span>
+                  <div className="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl">
+                    <span>1. ✅ Verificado por WhatsApp</span>
+                    {perfil?.wa_verificado ? <span className="font-extrabold text-[#059669]">Activo</span> : (
+                      <a href={"https://wa.me" + encodeURIComponent(`Hola Juan, solicito activar mi sello Verificado por WhatsApp en ArriendoYVendo. Nombre: ${perfil?.nombre}, WhatsApp: ${perfil?.whatsapp}, Correo: ${session.user.email}`)} target="_blank" rel="noreferrer" className="bg-[#059669] text-white font-bold px-3 py-1 rounded-lg">Solicitar →</a>
+                    )}
+                  </div>
+                  <div className="flex items-center justify-between bg-amber-50/60 p-2.5 rounded-xl">
+                    <span>2. 🏅 Insignia Oro (Rostro · Sale de 1ras)</span>
+                    {perfil?.insignia_oro ? <span className="font-extrabold text-[#D97706]">Activo</span> : (
+                      <a href={"https://wa.me" + encodeURIComponent(`Hola Juan, envío mi foto de verificación de rostro para activar mi Insignia Oro en ArriendoYVendo. Nombre: ${perfil?.nombre}, Correo: ${session.user.email}`)} target="_blank" rel="noreferrer" className="bg-[#D97706] text-white font-bold px-3 py-1 rounded-lg">Solicitar Oro →</a>
+                    )}
+                  </div>
+                </div>
               </div>
 
-              {misInmuebles.length > 1 && (
-                <div className="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4 space-y-2">
-                  <span className="block text-[10px] font-extrabold uppercase text-[#059669]">🌐 Tu Catálogo Web Exclusivo (Comisionistas / Hoteles)</span>
-                  <p className="text-[11px] text-slate-600">Comparte este link en tus redes para mostrar <strong>únicamente</strong> tus {misInmuebles.length} publicaciones:</p>
-                  <div className="flex gap-1.5">
-                    <input readOnly value={(typeof window !== "undefined" ? window.location.origin : "https://vercel.app") + "/?a=" + session.user.id} className="flex-1 text-[11px] bg-white border rounded-lg px-2.5 py-1.5 font-mono text-slate-700" />
-                    <button onClick={() => { navigator.clipboard.writeText(window.location.origin + "/?a=" + session.user.id); setCopiadoCat(true); setTimeout(() => setCopiadoCat(false), 2500); }} className="bg-[#059669] text-white text-xs font-bold px-3 py-1.5 rounded-lg shrink-0">
-                      {copiadoCat ? "¡Copiado!" : "Copiar"}
-                    </button>
+              {esAdmin && (
+                <div className="bg-slate-900 text-white rounded-2xl p-5 space-y-3">
+                  <span className="block text-[10px] font-extrabold uppercase text-amber-400">👑 Panel Administrador (Solo visible para ti)</span>
+                  <div className="space-y-2 max-h-60 overflow-y-auto">
+                    {usuariosAdmin.map((u) => (
+                      <div key={u.id} className="bg-slate-800 rounded-xl p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                        <div>
+                          <p className="font-bold">{u.nombre || "Sin nombre"}</p>
+                          <p className="text-[11px] text-slate-400">{u.whatsapp || "Sin WA"}</p>
+                        </div>
+                        <div className="flex gap-1.5">
+                          <button onClick={async () => { await supabase.from("perfiles").update({ wa_verificado: !u.wa_verificado }).eq("id", u.id); cargarPerfil(session.user); cargar(); }} className={"px-2.5 py-1 rounded-lg font-bold text-[11px] " + (u.wa_verificado ? "bg-emerald-600 text-white" : "bg-slate-700 text-slate-300")}>
+                            {u.wa_verificado ? "✅ WA Activo" : "Activar WA"}
+                          </button>
+                          <button onClick={async () => { await supabase.from("perfiles").update({ insignia_oro: !u.insignia_oro }).eq("id", u.id); cargarPerfil(session.user); cargar(); }} className={"px-2.5 py-1 rounded-lg font-bold text-[11px] " + (u.insignia_oro ? "bg-amber-500 text-slate-950" : "bg-slate-700 text-slate-300")}>
+                            {u.insignia_oro ? "🏅 Oro Activo" : "Activar Oro"}
+                          </button>
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                  <button onClick={() => { setAsesorId(session.user.id); setTab("explorar"); }} className="text-[11px] font-extrabold text-[#059669] hover:underline">
-                    👁️ Ver mi catálogo en vivo ahora →
-                  </button>
+                </div>
+              )}
+
+              {misInmuebles.length > 1 && (
+                <div className="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4 space-y-3 text-xs">
+                  <span className="block text-[10px] font-extrabold uppercase text-[#059669]">🌐 Tu Landing Page Propia (100% Marca Blanca)</span>
+                  <div className="flex items-center bg-white border rounded-xl px-2.5 py-1.5">
+                    <span className="text-slate-400 font-mono text-[11px]">arriendo-y-vendo.vercel.app/</span>
+                    <input value={slugEdit} onChange={(e) => setSlugEdit(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))} className="flex-1 font-mono font-bold text-[#0F172A] outline-none text-[11px]" />
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <span className="block text-[10px] font-bold text-slate-500 mb-1">Estilo de fondo</span>
+                      <div className="grid grid-cols-2 gap-1 bg-white p-1 rounded-lg border">
+                        {["claro", "oscuro"].map((tm) => (
+                          <button type="button" key={tm} onClick={() => setTemaEdit(tm)} className={"py-1 rounded font-bold capitalize " + (temaEdit === tm ? "bg-[#0F172A] text-white" : "text-slate-500")}>{tm}</button>
+                        ))}
+                      </div>
+                    </div>
+                    <div>
+                      <span className="block text-[10px] font-bold text-slate-500 mb-1">Color de marca</span>
+                      <div className="flex gap-1.5 pt-1">
+                        {[{ id: "esmeralda", c: "bg-emerald-600" }, { id: "dorado", c: "bg-amber-500" }, { id: "azul", c: "bg-blue-600" }, { id: "terracota", c: "bg-rose-600" }].map((col) => (
+                          <button type="button" key={col.id} onClick={() => setColorEdit(col.id)} className={`w-6 h-6 rounded-full ${col.c} ${colorEdit === col.id ? "ring-2 ring-offset-2 ring-slate-900" : ""}`} />
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                  <label className="block bg-white border border-dashed rounded-xl p-2 text-center cursor-pointer font-bold text-slate-600">
+                    📸 {logoFile ? logoFile.name : "Subir Logo de tu Inmobiliaria / Hotel"}
+                    <input type="file" accept="image/*" onChange={(e) => setLogoFile(e.target.files?.[0] || null)} className="hidden" />
+                  </label>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      disabled={guardandoMarca}
+                      onClick={async () => {
+                        setGuardandoMarca(true);
+                        let logoUrl = perfil?.logo_url || null;
+                        if (logoFile) {
+                          const p = `${session.user.id}/logo_${Date.now()}.png`;
+                          const { error } = await supabase.storage.from("fotos-inmuebles").upload(p, logoFile);
+                          if (!error) logoUrl = supabase.storage.from("fotos-inmuebles").getPublicUrl(p).data.publicUrl;
+                        }
+                        await supabase.from("perfiles").update({ slug: slugEdit, tema: temaEdit, color_acento: colorEdit, logo_url: logoUrl }).eq("id", session.user.id);
+                        setGuardandoMarca(false);
+                        cargarPerfil(session.user);
+                        alert("¡Landing Page guardada!");
+                      }}
+                      className="flex-1 bg-[#0F172A] text-white font-bold py-2 rounded-xl"
+                    >
+                      {guardandoMarca ? "Guardando..." : "Guardar Diseño"}
+                    </button>
+                    {slugEdit && (
+                      <button type="button" onClick={() => { navigator.clipboard.writeText(window.location.origin + "/" + slugEdit); setCopiadoCat(true); setTimeout(() => setCopiadoCat(false), 2500); }} className="bg-[#059669] text-white font-bold px-3 py-2 rounded-xl">
+                        {copiadoCat ? "¡Copiado!" : "Copiar Link"}
+                      </button>
+                    )}
+                  </div>
                 </div>
               )}
 
@@ -767,7 +1034,7 @@ export default function Home() {
       )}
 
       <nav className="md:hidden fixed bottom-0 inset-x-0 bg-white border-t grid grid-cols-4 h-16">
-        <button onClick={() => setTab("explorar")} className={"flex flex-col items-center justify-center text-[10px] font-bold " + (tab === "explorar" ? "text-[#059669]" : "text-slate-500")}><Search className="w-5 h-5" />Explorar</button>
+        <button onClick={() => setTab("explorar")} className={"flex flex-col items-center justify-center text-[10px] font-bold " + (tab === "explorar" ? "text-[#059669]" : "text-slate-500")}><MapPin className="w-5 h-5" />Explorar</button>
         <button onClick={() => setTab("publicar")} className={"flex flex-col items-center justify-center text-[10px] font-bold " + (tab === "publicar" ? "text-[#059669]" : "text-slate-500")}><PlusCircle className="w-5 h-5" />Publicar</button>
         <button onClick={() => setTab("contratos")} className={"flex flex-col items-center justify-center text-[10px] font-bold " + (tab === "contratos" ? "text-[#059669]" : "text-slate-500")}><FileText className="w-5 h-5" />Contratos</button>
         <button onClick={() => setTab("cuenta")} className={"flex flex-col items-center justify-center text-[10px] font-bold " + (tab === "cuenta" ? "text-[#059669]" : "text-slate-500")}><User className="w-5 h-5" />Cuenta</button>
