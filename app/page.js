@@ -617,18 +617,19 @@ export default function Home() {
             <div className="bg-white rounded-2xl border p-6 text-center space-y-3 shadow-sm">
               <CheckCircle2 className="w-12 h-12 text-[#059669] mx-auto" />
               <h2 className="text-xl font-extrabold">¡Inmueble Publicado!</h2>
+              <p className="text-xs text-slate-500">Tu propiedad ya está activa para todo Casanare.</p>
               <button onClick={(e) => compartirItem(creado, e)} className="w-full bg-[#059669] text-white font-extrabold py-3 rounded-xl text-xs flex items-center justify-center gap-2">
-                <Share2 className="w-4 h-4" /> Compartir esta propiedad en WhatsApp / Facebook
+                <Share2 className="w-4 h-4" /> Compartir en WhatsApp / Facebook
               </button>
-              <div className="border-2 border-dashed border-[#059669] rounded-2xl p-4 bg-emerald-50/30">
-                <p className="text-xs font-extrabold text-[#059669]">CARTEL CON QR PARA VENTANA</p>
-                <h3 className="text-2xl font-black mt-1">{creado.operacion === "Arriendo" ? "SE ARRIENDA" : "SE VENDE"}</h3>
-                <img src={"https://quickchart.io" + encodeURIComponent(window.location.origin + "/?p=" + creado.id)} alt="QR" className="mx-auto my-2 bg-white p-1.5 rounded-lg border" />              
-                <button onClick={() => window.print()} className="bg-[#0F172A] text-white text-xs font-bold px-4 py-2 rounded-xl inline-flex items-center gap-1"><QrCode className="w-4 h-4" /> Imprimir Cartel</button>
-              </div>
-              <button onClick={() => setCreado(null)} className="w-full bg-slate-100 text-[#0F172A] font-bold py-3 rounded-xl text-sm">Publicar otro inmueble</button>
+              <button onClick={() => { setDetalle(creado); setCreado(null); setTab("explorar"); }} className="w-full bg-[#0F172A] text-white font-extrabold py-3 rounded-xl text-xs">
+                Ver mi publicación en el portal
+              </button>
+              <button onClick={() => setCreado(null)} className="w-full bg-slate-100 text-[#0F172A] font-bold py-3 rounded-xl text-xs">
+                + Publicar otro inmueble
+              </button>
             </div>
-          ) : (
+          ) : (        
+         
             <form onSubmit={publicar} className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
               <div className="bg-slate-100 p-1 rounded-xl grid grid-cols-2 gap-1">
                 {["Arriendo", "Venta"].map((x) => (
