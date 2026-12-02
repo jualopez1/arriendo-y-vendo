@@ -514,7 +514,8 @@ export default function Home() {
         valsDet.forEach((v) => (v.etiquetas || []).forEach((e) => { conteoEtiq[e] = (conteoEtiq[e] || 0) + 1; }));
         const yaContacte = misContactos.includes(detalle.id);
         const waNum = String(detalle.whatsapp_contacto || "").replace(/\D/g, "").replace(/^57/, "");
-        const waHref = "https://whatsapp.com" + waNum + "&text=" + encodeURIComponent(`Hola, vi tu anuncio en ArriendoYVendo.com: ${detalle.titulo} (${fmt(detalle.precio)})`);
+        const waHref = ["https:/", "://whatsapp.com", "send?phone=57" + waNum + "&text=" + encodeURIComponent(`Hola, vi tu anuncio en ArriendoYVendo.com: ${detalle.titulo} (${fmt(detalle.precio)})`)].join("/");
+ 
         return (
           <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 overflow-y-auto">
             <div className="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-xl my-auto">
