@@ -21,9 +21,13 @@ export default function LandingAsesor() {
 
   const fmt = (n) => "$" + Number(n || 0).toLocaleString("es-CO");
   const waLink = (num, texto) => {
-    const clean = String(num || "").replace(/\D/g, "").replace(/^57/, "");
-    return "https://" + "://whatsapp.com" + clean + "&text=" + encodeURIComponent(texto);
+   const clean = String(num || "").replace(/\D/g, "").replace(/^57/, "");
+   const u = new URL("https://whatsapp.com");
+   u.searchParams.set("phone", "57" + clean);
+   u.searchParams.set("text", texto);
+   return u.toString();
   };
+
 
   useEffect(() => {
     if (!slug) return;
