@@ -18,7 +18,6 @@ export default function LandingAsesor() {
   const [filtroOp, setFiltroOp] = useState("Todos");
   const [detalle, setDetalle] = useState(null);
   const [cargando, setCargando] = useState(true);
-
   const fmt = (n) => "$" + Number(n || 0).toLocaleString("es-CO");
 
   useEffect(() => {
