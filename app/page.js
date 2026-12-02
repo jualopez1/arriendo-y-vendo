@@ -1020,26 +1020,15 @@ export default function Home() {
                     <span className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Cédula quien recibe</span>
                     <input placeholder="Cédula" value={rReceptorCC} onChange={(e) => setRReceptorCC(e.target.value)} className="w-full border rounded-xl p-2.5" />
                   </div>
+                  </div>
+                                   <ReciboContable numRecibo={numRecibo} mes={rMes} valor={rValor} medio={rMedio} pagador={rPagador} pagadorCC={rPagadorCC} receptor={rReceptor} receptorCC={rReceptorCC} inmuebleTxt={rInmueble} waDestino={rWaDestino} setWaDestino={setRWaDestino} />
+  
                 </div>
-                <ReciboContable numRecibo={numRecibo} mes={rMes} valor={rValor} medio={rMedio} pagador={rPagador} pagadorCC={rPagadorCC} receptor={rReceptor} receptorCC={rReceptorCC} inmuebleTxt={rInmueble} />
-                <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-1">
-                  <button type="button" onClick={() => window.print()} className="sm:col-span-5 bg-[#0F172A] text-white font-extrabold py-3 rounded-xl">🖨️ Guardar PDF</button>
-                  <input type="tel" placeholder="WhatsApp destino (Ej: 310...)" value={rWaDestino} onChange={(e) => setRWaDestino(e.target.value)} className="sm:col-span-4 border rounded-xl px-3 py-2.5" />
-                  <a
-                    href={waHrefBuild(rWaDestino, `🧾 *COMPROBANTE DE PAGO N° ${numRecibo}*\nMes: ${rMes}\nValor: ${fmt(rValor)}\nMedio: ${rMedio}\nInmueble: ${rInmueble}\nPagó: ${rPagador}\nRecibió: ${rReceptor}\nGenerado en ArriendoYVendo.com`)}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="sm:col-span-3 bg-[#059669] text-white font-extrabold py-3 rounded-xl flex items-center justify-center"
-                  >
-                    📲 Enviar WA
-                  </a>
-                </div>
-              </div>
-            )}
-          </div>
-        </main>
-      )}
-      {tab === "cuenta" && (
+              )}
+            </div>
+          </main>
+        )}
+        {tab === "cuenta" && (
         <main className="max-w-lg mx-auto px-4 pt-6">
           {!session || authModo === "recuperar" ? (
             <form onSubmit={handleAuth} className="bg-white rounded-2xl border p-6 space-y-3 shadow-sm max-w-md mx-auto">
