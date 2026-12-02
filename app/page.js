@@ -508,12 +508,13 @@ export default function Home() {
           )}
         </main>
       )}
-
-      {detalle && (() => {
+            {detalle && (() => {
         const valsDet = valoraciones.filter((v) => v.inmueble_id === detalle.id);
         const conteoEtiq = {};
         valsDet.forEach((v) => (v.etiquetas || []).forEach((e) => { conteoEtiq[e] = (conteoEtiq[e] || 0) + 1; }));
         const yaContacte = misContactos.includes(detalle.id);
+        const waNum = String(detalle.whatsapp_contacto || "").replace(/\D/g, "").replace(/^57/, "");
+        const waHref = "https://whatsapp.com" + waNum + "&text=" + encodeURIComponent(`Hola, vi tu anuncio en ArriendoYVendo.com: ${detalle.titulo} (${fmt(detalle.precio)})`);
         return (
           <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 overflow-y-auto">
             <div className="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-xl my-auto">
@@ -533,6 +534,94 @@ export default function Home() {
                   ))}
                 </div>
               )}
+              <div className="p-5 space-y-3">
+                <div className="flex justify-between items-center">
+                  <span className="text-xs font-bold text-[#059669]">{detalle.municipio} · {detalle.barrio}</span>
+                  <span className="text-xl font-black text-[#059669]">{fmt(detalle.precio)}</span>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {detalle.perfiles?.insignia_oro && <span className="text-[10px] font-bold bg-amber-50 text-[#D97706] border border-amber-200 px-2 py-0.5 rounded-full">🏅 Insignia Oro</span>}
+                  {detalle.perfiles?.wa_verificado && <span className="text-[10px] font-bold bg-emerald-50 text-[#059669] border border-emerald-200 px-2 py-0.5 rounded-full">✅ Casa Verificada por WhatsApp</span>}
+                </div>
+                <h2 className="font-extrabold text-base">{detalle.titulo}</h2>
+                <p className="text-xs text-slate-600 leading-relaxed">{detalle.descripcion}</p>
+                <div className="bg-red-50 border border-red-200 rounded-xl p-2.5 flex gap-2 text-[11px] text-red-900">
+                  <AlertTriangle className="w-4 h-4 text-[#DC2626] shrink-0" />
+                  <span>Nunca transfieras dinero por Nequi para "apartar" sin visitar el inmueble primero.</span>
+                </div>
+                <div className="grid grid-cols-12 gap-2">
+                  <a
+                    href={waHref}
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={() => {
+                      if (session?.user && !String(detalle.id).startsWith("m")) {
+                        supabase.from("contactos_realizados").upsert([{ inmueble_id: detalle.id, usuario_id: session.user.id }]).then(() => {
+                          if (!misContactos.includes(detalle.id)) setMisContactos([...misContactos, detalle.id]);
+                        });
+                      }
+                    }}
+                    className="col-span-7 bg-[#059669] hover:bg-[#047857] text-white font-extrabold py-3 rounded-xl text-xs flex items-center justify-center gap-1.5"
+                  >
+                    <Phone className="w-4 h-4" /> Contactar al Dueño
+                  </a>
+                  <button onClick={(e) => compartirItem(detalle, e)} className="col-span-3 bg-slate-100 hover:bg-slate-200 text-[#0F172A] font-extrabold py-3 rounded-xl text-xs flex items-center justify-center gap-1">
+                    <Share2 className="w-4 h-4 text-[#059669]" /> Compartir
+                  </button>
+                  <button onClick={() => reportarInmueble(detalle)} title="Reportar" className="col-span-2 bg-red-50 hover:bg-red-100 text-red-600 font-extrabold py-3 rounded-xl text-xs flex items-center justify-center">
+                    <Flag className="w-4 h-4" />
+                  </button>
+                </div>
+                             {Object.keys(conteoEtiq).length > 0 && (
+                  <div className="bg-slate-50 border rounded-xl p-3 space-y-1.5">
+                    <span className="block text-[10px] font-extrabold uppercase text-slate-400">Experiencias verificadas ({valsDet.length})</span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {Object.entries(conteoEtiq).map(([k, cnt]) => (
+                        <span key={k} className={"text-[11px] font-bold px-2.5 py-0.5 rounded-full " + (ETIQUETAS_POS.includes(k) ? "bg-emerald-50 text-[#059669]" : "bg-amber-50 text-amber-800")}>{k} ({cnt})</span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="border-t pt-2.5 text-[11px]">
+                  {!session ? (
+                    <div className="flex items-center justify-between text-slate-500">
+                      <span>🔒 Inicia sesión, verifica tu WA y contacta al dueño para valorar.</span>
+                      <button onClick={() => { setDetalle(null); setTab("cuenta"); }} className="font-extrabold text-[#059669] shrink-0 ml-2">Entrar →</button>
+                    </div>
+                  ) : !perfil?.wa_verificado ? (
+                    <div className="flex items-center justify-between text-slate-500">
+                      <span>🛡️ Si quieres valorar, primero verifica tu WhatsApp en tu Cuenta.</span>
+                      <button onClick={() => { setDetalle(null); setTab("cuenta"); }} className="font-extrabold text-[#059669] shrink-0 ml-2">Verificar →</button>
+                    </div>
+                  ) : !yaContacte ? (
+                    <p className="text-slate-500">💬 Ya estás verificado. Primero contacta al dueño por WhatsApp arriba para poder valorar.</p>
+                  ) : (
+                    <div>
+                      <button onClick={() => setVerPanelVal(!verPanelVal)} className="font-extrabold text-[#059669] flex items-center gap-1">
+                        ⭐ Valorar experiencia con esta propiedad {verPanelVal ? "▴" : "▾"}
+                      </button>
+                      {verPanelVal && (
+                        <div className="mt-2 bg-slate-50 border rounded-xl p-3 space-y-2">
+                          <div className="flex flex-wrap gap-1.5">
+                            {[...ETIQUETAS_POS, ...ETIQUETAS_NEG].map((et) => (
+                              <button key={et} type="button" onClick={() => setEtiquetasSel(etiquetasSel.includes(et) ? etiquetasSel.filter((x) => x !== et) : [...etiquetasSel, et])} className={"px-2.5 py-1 rounded-lg font-bold border " + (etiquetasSel.includes(et) ? "bg-[#059669] text-white border-[#059669]" : "bg-white text-slate-600")}>{et}</button>
+                            ))}
+                          </div>
+                          <button onClick={enviarValoracion} disabled={enviandoVal || !etiquetasSel.length} className="w-full bg-[#0F172A] text-white font-bold py-2 rounded-lg">
+                            {enviandoVal ? "Guardando..." : "Guardar valoración"}
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+   
                         
               <div className="p-5 space-y-3">
                 <div className="flex justify-between items-center">
