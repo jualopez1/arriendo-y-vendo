@@ -170,8 +170,7 @@ export default function Home() {
     const msg = `Hola, vi tu anuncio en ArriendoYVendo.com: ${item.titulo} (${fmt(item.precio)})`;
     const telLimpio = String(item.whatsapp_contacto || "").replace(/\D/g, "");
     const numFinal = telLimpio.startsWith("57") && telLimpio.length === 12 ? telLimpio : "57" + telLimpio;
-    window.open("https://wa.me" + numFinal + "?text=" + encodeURIComponent(msg), "_blank");
-
+    window.open("https://whatsapp.com" + numFinal + "&text=" + encodeURIComponent(msg), "_blank");    
   }
 
   async function enviarValoracion() {
