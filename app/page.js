@@ -28,6 +28,7 @@ export default function Home() {
   const [misContactos, setMisContactos] = useState([]);
   const [favoritos, setFavoritos] = useState([]);
   const [detalle, setDetalle] = useState(null);
+  const [fotoIdx, setFotoIdx] = useState(0);
   const [avisoShare, setAvisoShare] = useState("");
 
   const [fOp, setFOp] = useState("Arriendo");
@@ -220,17 +221,39 @@ export default function Home() {
     const cond = `Parqueadero: ${parq}. Servicios: ${serv.toLowerCase()}. ${op === "Arriendo" ? `Contrato: ${hotel ? "Por mes" : contrato}.` : `Documentos: ${contrato}.`}`;
     return base + esp + cond + (extras.length ? ` Extras: ${extras.join(", ")}.` : "");
   };
+    function procesarFoto(file) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        const w = 1200, h = 750;
+        const canvas = document.createElement("canvas");
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.filter = "brightness(1.06) contrast(1.08) saturate(1.1)";
+        const r = Math.max(w / img.width, h / img.height);
+        const nw = img.width * r, nh = img.height * r;
+        ctx.drawImage(img, (w - nw) / 2, (h - nh) / 2, nw, nh);
+        canvas.toBlob((blob) => resolve(blob || file), "image/jpeg", 0.82);
+      };
+      img.onerror = () => resolve(file);
+      img.src = URL.createObjectURL(file);
+    });
+  }
+
   async function publicar(e) {
     e.preventDefault();
     if (!session) { alert("Inicia sesión para publicar."); return setTab("cuenta"); }
     if (!precio || Number(precio) < 50000) return alert("Ingresa un valor válido (mínimo $50.000).");
     setEnviando(true);
     const urls = [];
-    for (let i = 0; i < Math.min(3, fotos.length); i++) {
+    for (let i = 0; i < Math.min(7, fotos.length); i++) {
+      const optimizada = await procesarFoto(fotos[i]);
       const path = `${session.user.id}/${Date.now()}_${i}.jpg`;
-      const { error } = await supabase.storage.from("fotos-inmuebles").upload(path, fotos[i]);
+      const { error } = await supabase.storage.from("fotos-inmuebles").upload(path, optimizada, { contentType: "image/jpeg" });
       if (!error) urls.push(supabase.storage.from("fotos-inmuebles").getPublicUrl(path).data.publicUrl);
     }
+    
+   
     const { data, error } = await supabase.from("inmuebles").insert([{
       usuario_id: session.user.id, operacion: op, tipo_inmueble: tipo, es_hotel_mensual: tipo === "Habitación" ? hotel : false,
       municipio: mun, barrio: barrio.trim() || "Zona Central", direccion_privada: dir.trim(),
@@ -492,10 +515,23 @@ export default function Home() {
         return (
           <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 overflow-y-auto">
             <div className="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-xl my-auto">
-              <div className="relative h-52">
-                <img src={detalle.fotos?.[0] || "https://unsplash.com"} alt="" className="w-full h-full object-cover" />
-                <button onClick={() => { setDetalle(null); window.history.replaceState({}, "", "/"); }} className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white flex items-center justify-center shadow"><X className="w-4 h-4" /></button>
+              <div className="relative h-56 bg-slate-900">
+                <img src={detalle.fotos?.[fotoIdx] || detalle.fotos?.[0] || "https://unsplash.com"} alt="" className="w-full h-full object-cover" />
+                {detalle.fotos?.length > 1 && (
+                  <span className="absolute bottom-2 right-3 bg-black/70 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">
+                    {fotoIdx + 1} / {detalle.fotos.length}
+                  </span>
+                )}
+                <button onClick={() => { setDetalle(null); setFotoIdx(0); window.history.replaceState({}, "", "/"); }} className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white flex items-center justify-center shadow"><X className="w-4 h-4" /></button>
               </div>
+              {detalle.fotos?.length > 1 && (
+                <div className="flex gap-1.5 px-4 pt-3 overflow-x-auto">
+                  {detalle.fotos.map((f, idx) => (
+                    <img key={idx} src={f} onClick={() => setFotoIdx(idx)} alt="" className={"w-12 h-12 rounded-lg object-cover cursor-pointer border-2 shrink-0 " + (fotoIdx === idx ? "border-[#059669]" : "border-transparent opacity-60")} />
+                  ))}
+                </div>
+              )}
+                        
               <div className="p-5 space-y-3">
                 <div className="flex justify-between items-center">
                   <span className="text-xs font-bold text-[#059669]">{detalle.municipio} · {detalle.barrio}</span>
@@ -762,12 +798,11 @@ export default function Home() {
                   </div>
                 )}
               </div>
-
               <label className="border-2 border-dashed border-slate-200 rounded-xl p-3 text-center block cursor-pointer hover:border-[#059669]">
-                <span className="text-xs font-bold text-slate-700">📸 Subir hasta 3 fotos ({fotos.length} seleccionadas)</span>
-                <input type="file" accept="image/*" multiple onChange={(e) => setFotos(Array.from(e.target.files).slice(0, 3))} className="hidden" />
-              </label>
-
+                <span className="text-xs font-bold text-slate-700">📸 Subir hasta 7 fotos ({fotos.length} seleccionadas · Optimización HD)</span>
+                <input type="file" accept="image/*" multiple onChange={(e) => setFotos(Array.from(e.target.files).slice(0, 7))} className="hidden" />
+              </label>          
+                           
               <div className="space-y-2 pt-1">
                 <span className="block text-xs font-bold text-slate-600">Modo de generación de contenido:</span>
                 <div className="bg-slate-100 p-1 rounded-xl grid grid-cols-2 gap-1">
