@@ -56,7 +56,7 @@ export default function LandingAsesor() {
             <p className={"text-xs font-semibold mt-0.5 " + (oscuro ? "text-slate-400" : "text-slate-500")}>Portafolio Inmobiliario · Casanare</p>
           </div>
           {asesor.whatsapp && (
-            <a href={"https://wa.me" + asesor.whatsapp.replace(/\D/g, "") + "?text=" + encodeURIComponent("Hola " + asesor.nombre + ", vi tu portafolio web y busco información sobre un inmueble.")} target="_blank" rel="noreferrer" className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-extrabold shadow-sm ${pal.btn}`}>
+            <a href={"https://whatsapp.com" + asesor.whatsapp.replace(/\D/g, "") + "?text=" + encodeURIComponent("Hola " + asesor.nombre + ", vi tu portafolio web y busco información sobre un inmueble.")} target="_blank" rel="noreferrer" className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-extrabold shadow-sm ${pal.btn}`}>
               <Phone className="w-4 h-4" /> Contactar por WhatsApp
             </a>
           )}
@@ -115,7 +115,7 @@ export default function LandingAsesor() {
               <h2 className="font-extrabold text-base">{detalle.titulo}</h2>
               <p className="text-xs opacity-80 leading-relaxed">{detalle.descripcion}</p>
               <div className="grid grid-cols-12 gap-2 pt-2">
-                <a href={"https://wa.me" + (detalle.whatsapp_contacto || asesor.whatsapp || "").replace(/\D/g, "") + "?text=" + encodeURIComponent("Hola " + asesor.nombre + ", me interesa esta propiedad: " + detalle.titulo)} target="_blank" rel="noreferrer" className={`col-span-8 font-extrabold py-3 rounded-xl text-xs flex items-center justify-center gap-1.5 ${pal.btn}`}>
+                <<a href={"https://whatsapp.com" + (detalle.whatsapp_contacto || asesor.whatsapp || "").replace(/\D/g, "") + "?text=" + encodeURIComponent("Hola " + asesor.nombre + ", me interesa esta propiedad: " + detalle.titulo)} target="_blank" rel="noreferrer" className={`col-span-8 font-extrabold py-3 rounded-xl text-xs flex items-center justify-center gap-1.5 ${pal.btn}`}>
                   <Phone className="w-4 h-4" /> Contactar a {asesor.nombre.split(" ")[0]}
                 </a>
                 <button onClick={() => { navigator.clipboard.writeText(window.location.href); alert("¡Enlace del portafolio copiado!"); }} className={"col-span-4 font-extrabold py-3 rounded-xl text-xs flex items-center justify-center gap-1 " + (oscuro ? "bg-slate-800 text-white" : "bg-slate-100 text-slate-900")}>
