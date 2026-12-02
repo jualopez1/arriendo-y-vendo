@@ -161,18 +161,18 @@ export default function Home() {
       setTimeout(() => setAvisoShare(""), 3500);
     }
   }
-
-  async function contactarDueno(item) {
+    function contactarDueno(item) {
     if (session?.user && !String(item.id).startsWith("m")) {
-      await supabase.from("contactos_realizados").upsert([{ inmueble_id: item.id, usuario_id: session.user.id }]);
-      if (!misContactos.includes(item.id)) setMisContactos([...misContactos, item.id]);
+      supabase.from("contactos_realizados").upsert([{ inmueble_id: item.id, usuario_id: session.user.id }]).then(() => {
+        if (!misContactos.includes(item.id)) setMisContactos([...misContactos, item.id]);
+      });
     }
-    const msg = `Hola, vi tu anuncio en ArriendoYVendo.com: ${item.titulo} (${fmt(item.precio)})`;
     const telLimpio = String(item.whatsapp_contacto || "").replace(/\D/g, "");
     const numFinal = telLimpio.startsWith("57") && telLimpio.length === 12 ? telLimpio : "57" + telLimpio;
-    window.open("https://whatsapp.com" + numFinal + "&text=" + encodeURIComponent(msg), "_blank");    
+    const msg = `Hola, vi tu anuncio en ArriendoYVendo.com: ${item.titulo} (${fmt(item.precio)})`;
+    window.open("https://whatsapp.com" + numFinal + "&text=" + encodeURIComponent(msg), "_blank");
   }
-
+ 
   async function enviarValoracion() {
     if (!etiquetasSel.length || !detalle || !session?.user) return;
     setEnviandoVal(true);
