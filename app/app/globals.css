@@ -6,3 +6,8 @@ body {
   background-color: #F8FAFC;
   color: #0F172A;
 }
+@media print {
+  body * { visibility: hidden; }
+  #area-impresion, #area-impresion * { visibility: visible; }
+  #area-impresion { position: absolute; left: 0; top: 0; width: 100%; border: none !important; padding: 0 !important; }
+}
