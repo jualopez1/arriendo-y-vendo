@@ -17,8 +17,14 @@ export default function LandingAsesor() {
   const [items, setItems] = useState([]);
   const [filtroOp, setFiltroOp] = useState("Todos");
   const [detalle, setDetalle] = useState(null);
+  const [fotoIdx, setFotoIdx] = useState(0);
   const [cargando, setCargando] = useState(true);
+
   const fmt = (n) => "$" + Number(n || 0).toLocaleString("es-CO");
+  const waLink = (num, texto) => {
+    const clean = String(num || "").replace(/\D/g, "").replace(/^57/, "");
+    return "https://whatsapp.com" + clean + "&text=" + encodeURIComponent(texto);
+  };
 
   useEffect(() => {
     if (!slug) return;
@@ -56,7 +62,7 @@ export default function LandingAsesor() {
             <p className={"text-xs font-semibold mt-0.5 " + (oscuro ? "text-slate-400" : "text-slate-500")}>Portafolio Inmobiliario · Casanare</p>
           </div>
           {asesor.whatsapp && (
-            <a href={"https://whatsapp.com" + asesor.whatsapp.replace(/\D/g, "") + "?text=" + encodeURIComponent("Hola " + asesor.nombre + ", vi tu portafolio web y busco información sobre un inmueble.")} target="_blank" rel="noreferrer" className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-extrabold shadow-sm ${pal.btn}`}>
+            <a href={waLink(asesor.whatsapp, "Hola " + asesor.nombre + ", vi tu portafolio web y busco información sobre un inmueble.")} target="_blank" rel="noreferrer" className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-extrabold shadow-sm ${pal.btn}`}>
               <Phone className="w-4 h-4" /> Contactar por WhatsApp
             </a>
           )}
@@ -75,7 +81,7 @@ export default function LandingAsesor() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {lista.map((item) => (
-            <div key={item.id} onClick={() => setDetalle(item)} className={"rounded-2xl border overflow-hidden shadow-sm hover:shadow-lg transition cursor-pointer group " + (oscuro ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200")}>
+            <div key={item.id} onClick={() => { setDetalle(item); setFotoIdx(0); }} className={"rounded-2xl border overflow-hidden shadow-sm hover:shadow-lg transition cursor-pointer group " + (oscuro ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200")}>
               <div className="relative h-52 bg-slate-800 overflow-hidden">
                 <img src={item.fotos?.[0] || "https://unsplash.com"} alt={item.titulo} className="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
                 <span className="absolute top-3 left-3 bg-black/75 text-white text-[11px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1">
@@ -101,12 +107,24 @@ export default function LandingAsesor() {
       </main>
 
       {detalle && (
-        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
-          <div className={"rounded-2xl max-w-lg w-full overflow-hidden shadow-xl " + (oscuro ? "bg-slate-900 text-white border border-slate-800" : "bg-white text-slate-900")}>
-            <div className="relative h-56">
-              <img src={detalle.fotos?.[0] || "https://unsplash.com"} alt="" className="w-full h-full object-cover" />
+        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4 overflow-y-auto">
+          <div className={"rounded-2xl max-w-lg w-full overflow-hidden shadow-xl my-auto " + (oscuro ? "bg-slate-900 text-white border border-slate-800" : "bg-white text-slate-900")}>
+            <div className="relative h-56 bg-slate-900">
+              <img src={detalle.fotos?.[fotoIdx] || detalle.fotos?.[0] || "https://unsplash.com"} alt="" className="w-full h-full object-cover" />
+              {detalle.fotos?.length > 1 && (
+                <span className="absolute bottom-2 right-3 bg-black/70 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">
+                  {fotoIdx + 1} / {detalle.fotos.length}
+                </span>
+              )}
               <button onClick={() => setDetalle(null)} className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white text-slate-900 flex items-center justify-center shadow"><X className="w-4 h-4" /></button>
             </div>
+            {detalle.fotos?.length > 1 && (
+              <div className="flex gap-1.5 px-4 pt-3 overflow-x-auto">
+                {detalle.fotos.map((f, idx) => (
+                  <img key={idx} src={f} onClick={() => setFotoIdx(idx)} alt="" className={"w-12 h-12 rounded-lg object-cover cursor-pointer border-2 shrink-0 " + (fotoIdx === idx ? "border-emerald-500" : "border-transparent opacity-60")} />
+                ))}
+              </div>
+            )}
             <div className="p-5 space-y-3">
               <div className="flex justify-between items-center">
                 <span className={`text-xs font-bold ${pal.txt}`}>{detalle.municipio} · {detalle.barrio}</span>
@@ -115,7 +133,7 @@ export default function LandingAsesor() {
               <h2 className="font-extrabold text-base">{detalle.titulo}</h2>
               <p className="text-xs opacity-80 leading-relaxed">{detalle.descripcion}</p>
               <div className="grid grid-cols-12 gap-2 pt-2">
-                <<a href={"https://whatsapp.com" + (detalle.whatsapp_contacto || asesor.whatsapp || "").replace(/\D/g, "") + "?text=" + encodeURIComponent("Hola " + asesor.nombre + ", me interesa esta propiedad: " + detalle.titulo)} target="_blank" rel="noreferrer" className={`col-span-8 font-extrabold py-3 rounded-xl text-xs flex items-center justify-center gap-1.5 ${pal.btn}`}>
+                <a href={waLink(detalle.whatsapp_contacto || asesor.whatsapp, "Hola " + asesor.nombre + ", me interesa esta propiedad: " + detalle.titulo)} target="_blank" rel="noreferrer" className={`col-span-8 font-extrabold py-3 rounded-xl text-xs flex items-center justify-center gap-1.5 ${pal.btn}`}>
                   <Phone className="w-4 h-4" /> Contactar a {asesor.nombre.split(" ")[0]}
                 </a>
                 <button onClick={() => { navigator.clipboard.writeText(window.location.href); alert("¡Enlace del portafolio copiado!"); }} className={"col-span-4 font-extrabold py-3 rounded-xl text-xs flex items-center justify-center gap-1 " + (oscuro ? "bg-slate-800 text-white" : "bg-slate-100 text-slate-900")}>
