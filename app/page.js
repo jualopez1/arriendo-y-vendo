@@ -1,7 +1,8 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import { supabase } from "./lib/supabase";
-import { Search, PlusCircle, FileText, User, Mic, Heart, AlertTriangle, Phone, Sparkles, LogOut, Award, X, CheckCircle2, QrCode, Share2, MapPin } from "lucide-react";
+import { Search, PlusCircle, FileText, User, Mic, Heart, AlertTriangle, Phone, Sparkles, LogOut, Award, X, CheckCircle2, QrCode, Share2, MapPin, Eye, EyeOff } from "lucide-react";
+
 
 const MUNICIPIOS = ["Yopal", "Aguazul", "Maní", "Tauramena"];
 const TIPOS_A = ["Habitación", "Casa", "Apartamento"];
@@ -70,6 +71,7 @@ export default function Home() {
   const [authEmail, setAuthEmail] = useState("");
   const [authWhatsapp, setAuthWhatsapp] = useState("");
   const [authPass, setAuthPass] = useState("");
+  const [verPass, setVerPass] = useState(false);
   const [authMsg, setAuthMsg] = useState("");
   const [copiadoCat, setCopiadoCat] = useState(false);
 
@@ -687,7 +689,13 @@ export default function Home() {
                 </>
               )}
               <input type="email" required placeholder="Correo electrónico" value={authEmail} onChange={(e) => setAuthEmail(e.target.value)} className="w-full text-xs border rounded-xl p-3" />
-              <input type="password" required placeholder="Contraseña" value={authPass} onChange={(e) => setAuthPass(e.target.value)} className="w-full text-xs border rounded-xl p-3" />
+              <div className="relative flex items-center border rounded-xl pr-3">
+              <input type={verPass ? "text" : "password"} required placeholder="Contraseña (mínimo 6 caracteres)" value={authPass} onChange={(e) => setAuthPass(e.target.value)} className="w-full text-xs p-3 outline-none rounded-xl" />
+              <button type="button" onClick={() => setVerPass(!verPass)} className="text-slate-400 hover:text-slate-700">
+              {verPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+              </div>
+
               {authMsg && <p className="text-xs font-bold text-[#059669]">{authMsg}</p>}
               <button className="w-full bg-[#059669] text-white font-extrabold py-3 rounded-xl text-sm">{authModo === "login" ? "Entrar" : "Registrarme Gratis"}</button>
               <button type="button" onClick={() => setAuthModo(authModo === "login" ? "registro" : "login")} className="w-full text-xs font-bold text-[#059669] text-center">
