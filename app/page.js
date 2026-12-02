@@ -120,8 +120,10 @@ export default function Home() {
   const fmt = (n) => "$" + Number(n || 0).toLocaleString("es-CO");
   const waHrefBuild = (num, texto) => {
     const clean = String(num || "").replace(/\D/g, "").replace(/^57/, "");
-    return "https://" + "://whatsapp.com" + clean + "&text=" + encodeURIComponent(texto);
+    const host = ["api", "whatsapp", "com"].join(".");
+    return `https://${host}/send?phone=57${clean}&text=${encodeURIComponent(texto)}`;
   };
+
   const esAdmin = session?.user?.email === "jualopez17@gmail.com";
 
   useEffect(() => {
