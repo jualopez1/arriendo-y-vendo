@@ -170,10 +170,11 @@ export default function Home() {
     }
   }
 
-  function compartirItem(item, e) {
+     function compartirItem(item, e) {
     if (e) e.stopPropagation();
     const url = window.location.origin + "/?p=" + item.id;
-    const texto = `🏡 *SE ${item.operacion.toUpperCase()} en ${item.municipio} (${item.barrio})* por *${fmt(item.precio)}*.\nTrato directo sin intermediarios en ArriendoYVendo.com 👇\n`;
+    const accion = item.operacion === "Arriendo" ? "SE ARRIENDA" : "SE VENDE";
+    const texto = `🏡 *${accion} en ${item.municipio} (${item.barrio})* por *${fmt(item.precio)}*.\nTrato directo sin intermediarios en ArriendoYVendo.com 👇\n`;
     if (navigator.share) {
       navigator.share({ title: item.titulo, text: texto, url }).catch(() => {});
     } else {
@@ -182,6 +183,7 @@ export default function Home() {
       setTimeout(() => setAvisoShare(""), 3500);
     }
   }
+
 
   async function enviarValoracion() {
     if (!etiquetasSel.length || !detalle || !session?.user) return;
