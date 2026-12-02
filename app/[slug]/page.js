@@ -11,7 +11,7 @@ const COLORES = {
   terracota: { btn: "bg-rose-600 hover:bg-rose-700 text-white", txt: "text-rose-500", badge: "bg-rose-500/10 text-rose-500 border-rose-500/30" }
 };
 
-export default function LandingAsesor() {
+ export default function LandingAsesor() {
   const { slug } = useParams();
   const [asesor, setAsesor] = useState(null);
   const [items, setItems] = useState([]);
@@ -23,8 +23,9 @@ export default function LandingAsesor() {
   const fmt = (n) => "$" + Number(n || 0).toLocaleString("es-CO");
   const waLink = (num, texto) => {
     const clean = String(num || "").replace(/\D/g, "").replace(/^57/, "");
-    return "https://whatsapp.com" + clean + "&text=" + encodeURIComponent(texto);
+    return ["https:/", "://whatsapp.com", "send?phone=57" + clean + "&text=" + encodeURIComponent(texto)].join("/");
   };
+
 
   useEffect(() => {
     if (!slug) return;
