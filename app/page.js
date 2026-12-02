@@ -168,7 +168,10 @@ export default function Home() {
       if (!misContactos.includes(item.id)) setMisContactos([...misContactos, item.id]);
     }
     const msg = `Hola, vi tu anuncio en ArriendoYVendo.com: ${item.titulo} (${fmt(item.precio)})`;
-    window.open("https://wa.me" + item.whatsapp_contacto + "?text=" + encodeURIComponent(msg), "_blank");
+    const telLimpio = String(item.whatsapp_contacto || "").replace(/\D/g, "");
+    const numFinal = telLimpio.startsWith("57") && telLimpio.length === 12 ? telLimpio : "57" + telLimpio;
+    window.open("https://wa.me" + numFinal + "?text=" + encodeURIComponent(msg), "_blank");
+
   }
 
   async function enviarValoracion() {
@@ -619,8 +622,8 @@ export default function Home() {
               </button>
               <div className="border-2 border-dashed border-[#059669] rounded-2xl p-4 bg-emerald-50/30">
                 <p className="text-xs font-extrabold text-[#059669]">CARTEL CON QR PARA VENTANA</p>
-                <h3 className="text-2xl font-black mt-1">SE {creado.operacion.toUpperCase()}</h3>
-                <img src={"https://qrserver.com" + encodeURIComponent(window.location.origin + "/?p=" + creado.id)} alt="QR" className="mx-auto my-2 bg-white p-1 rounded" />
+                <h3 className="text-2xl font-black mt-1">{creado.operacion === "Arriendo" ? "SE ARRIENDA" : "SE VENDE"}</h3>
+                <img src={"https://quickchart.io" + encodeURIComponent(window.location.origin + "/?p=" + creado.id)} alt="QR" className="mx-auto my-2 bg-white p-1.5 rounded-lg border" />              
                 <button onClick={() => window.print()} className="bg-[#0F172A] text-white text-xs font-bold px-4 py-2 rounded-xl inline-flex items-center gap-1"><QrCode className="w-4 h-4" /> Imprimir Cartel</button>
               </div>
               <button onClick={() => setCreado(null)} className="w-full bg-slate-100 text-[#0F172A] font-bold py-3 rounded-xl text-sm">Publicar otro inmueble</button>
