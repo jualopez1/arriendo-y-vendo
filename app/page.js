@@ -1020,14 +1020,112 @@ export default function Home() {
                                 </div>
                               )}
                             </>
-                          ) : (
-                            <div>
-                              <span className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Fecha firma Escritura en Notaría</span>
-                              <input type="date" value={cFechaEsc} onChange={(e) => setCFechaEsc(e.target.value)} className="w-full border rounded-xl p-2.5" />
-                            </div>
+                                                     ) : (
+                            <>
+                              <div className="sm:col-span-2 bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-[11px] text-amber-900">
+                                📋 <strong>Tip Notarial:</strong> Ten a la mano el <strong>Certificado de Tradición y Libertad</strong> (menos de 30 días de expedido) para copiar exactamente la Matrícula Inmobiliaria, los linderos y la escritura anterior.
+                              </div>
+                              <div>
+                                <span className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Estado civil Vendedor*</span>
+                                <select value={cDuenoCivil} onChange={(e) => setCDuenoCivil(e.target.value)} className="w-full border rounded-xl p-2.5 bg-white">
+                                  <option>Soltero(a)</option>
+                                  <option>Casado(a)</option>
+                                  <option>Unión Marital de Hecho</option>
+                                </select>
+                              </div>
+                              <div>
+                                <span className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Estado civil Comprador*</span>
+                                <select value={cClienteCivil} onChange={(e) => setCClienteCivil(e.target.value)} className="w-full border rounded-xl p-2.5 bg-white">
+                                  <option>Soltero(a)</option>
+                                  <option>Casado(a)</option>
+                                  <option>Unión Marital de Hecho</option>
+                                </select>
+                              </div>
+                              <div>
+                                <span className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Oficina de Registro</span>
+                                <select value={cOficinaReg} onChange={(e) => setCOficinaReg(e.target.value)} className="w-full border rounded-xl p-2.5 bg-white">
+                                  <option>Yopal</option>
+                                  <option>Paz de Ariporo</option>
+                                </select>
+                              </div>
+                              <div>
+                                <span className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Cédula Catastral</span>
+                                <input placeholder="Ej: 850010100... o N/A" value={cCatastral} onChange={(e) => setCCatastral(e.target.value)} className="w-full border rounded-xl p-2.5" />
+                              </div>
+                              <div>
+                                <span className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Área aproximada</span>
+                                <input placeholder="Ej: 120 m² o 15 hectáreas" value={cAreaVenta} onChange={(e) => setCAreaVenta(e.target.value)} className="w-full border rounded-xl p-2.5" />
+                              </div>
+                              <div>
+                                <span className="block text-[10px] font-bold uppercase text-slate-400 mb-1">No. Escritura Anterior</span>
+                                <input placeholder="Ej: 1425" value={cEscAntNum} onChange={(e) => setCEscAntNum(e.target.value)} className="w-full border rounded-xl p-2.5" />
+                              </div>
+                              <div>
+                                <span className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Fecha Escritura Anterior</span>
+                                <input type="date" value={cEscAntFecha} onChange={(e) => setCEscAntFecha(e.target.value)} className="w-full border rounded-xl p-2.5" />
+                              </div>
+                              <div>
+                                <span className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Notaría Anterior</span>
+                                <input placeholder="Ej: Primera de Yopal" value={cEscAntNotaria} onChange={(e) => setCEscAntNotaria(e.target.value)} className="w-full border rounded-xl p-2.5" />
+                              </div>
+                              <div className="sm:col-span-2">
+                                <span className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Linderos (según Escritura o Certificado de Tradición)</span>
+                                <textarea rows={2} placeholder="Por el Norte con..., por el Sur con..., por el Oriente con..., por el Occidente con..." value={cLinderos} onChange={(e) => setCLinderos(e.target.value)} className="w-full border rounded-xl p-2.5" />
+                              </div>
+                              <div>
+                                <span className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Abono Inicial / Arras (COP)</span>
+                                <input type="number" placeholder="Ej: 20000000" value={cAbonoInicial} onChange={(e) => setCAbonoInicial(e.target.value)} className="w-full border rounded-xl p-2.5" />
+                              </div>
+                              <div>
+                                <span className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Medio de pago del Saldo</span>
+                                <input placeholder="Transferencia / Cheque de gerencia" value={cMedioSaldo} onChange={(e) => setCMedioSaldo(e.target.value)} className="w-full border rounded-xl p-2.5" />
+                              </div>
+                              <div>
+                                <span className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Fecha firma Escritura Pública*</span>
+                                <input type="date" value={cFechaEsc} onChange={(e) => setCFechaEsc(e.target.value)} className="w-full border rounded-xl p-2.5" />
+                              </div>
+                              <div>
+                                <span className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Hora exacta Escritura</span>
+                                <input placeholder="Ej: 10:00 A. M." value={cHoraEsc} onChange={(e) => setCHoraEsc(e.target.value)} className="w-full border rounded-xl p-2.5" />
+                              </div>
+                              <div>
+                                <span className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Notaría en Casanare</span>
+                                <select value={cNotariaEsc} onChange={(e) => setCNotariaEsc(e.target.value)} className="w-full border rounded-xl p-2.5 bg-white">
+                                  <option value="">{itemContrato.municipio === "Yopal" ? "Primera del Círculo de Yopal" : `Única del Círculo de ${itemContrato.municipio}, Casanare`}</option>
+                                  <option>Primera del Círculo de Yopal</option>
+                                  <option>Segunda del Círculo de Yopal</option>
+                                  <option>Única del Círculo de Aguazul, Casanare</option>
+                                  <option>Única del Círculo de Maní, Casanare</option>
+                                  <option>Única del Círculo de Tauramena, Casanare</option>
+                                  <option>Única del Círculo de Villanueva, Casanare</option>
+                                  <option>Única del Círculo de Paz de Ariporo, Casanare</option>
+                                </select>
+                              </div>
+                              <div>
+                                <span className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Cláusula Penal (%)</span>
+                                <input value={cPenalPct} onChange={(e) => setCPenalPct(e.target.value)} className="w-full border rounded-xl p-2.5" />
+                              </div>
+                              <div>
+                                <span className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Dirección notificación Vendedor</span>
+                                <input placeholder="Dirección física Vendedor" value={cDuenoDir} onChange={(e) => setCDuenoDir(e.target.value)} className="w-full border rounded-xl p-2.5" />
+                              </div>
+                              <div>
+                                <span className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Correo notificación Vendedor</span>
+                                <input type="email" placeholder="vendedor@ejemplo.com" value={cDuenoEmail || session?.user?.email || ""} onChange={(e) => setCDuenoEmail(e.target.value)} className="w-full border rounded-xl p-2.5" />
+                              </div>
+                              <div>
+                                <span className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Dirección notificación Comprador</span>
+                                <input placeholder="Dirección física Comprador" value={cClienteDir} onChange={(e) => setCClienteDir(e.target.value)} className="w-full border rounded-xl p-2.5" />
+                              </div>
+                              <div>
+                                <span className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Correo notificación Comprador</span>
+                                <input type="email" placeholder="comprador@ejemplo.com" value={cClienteEmail} onChange={(e) => setCClienteEmail(e.target.value)} className="w-full border rounded-xl p-2.5" />
+                              </div>
+                            </>
                           )}
                         </div>
-                        <DocumentoLegal item={itemContrato} dir={cDir} matricula={cMatricula} medioPago={cMedioPago} dueno={cDueno} duenoCC={cDuenoCC} duenoDir={cDuenoDir} duenoEmail={cDuenoEmail || session?.user?.email} cliente={cCliente} clienteCC={cClienteCC} clienteEmail={cClienteEmail} codeudor={cCodeudor} codeudorCC={cCodeudorCC} fecha={cFecha} fechaEscritura={cFechaEsc} />
+                        <DocumentoLegal item={itemContrato} dir={cDir} matricula={cMatricula} medioPago={cMedioPago} dueno={cDueno} duenoCC={cDuenoCC} duenoCivil={cDuenoCivil} duenoDir={cDuenoDir} duenoEmail={cDuenoEmail || session?.user?.email} cliente={cCliente} clienteCC={cClienteCC} clienteCivil={cClienteCivil} clienteDir={cClienteDir} clienteEmail={cClienteEmail} codeudor={cCodeudor} codeudorCC={cCodeudorCC} fecha={cFecha} fechaEscritura={cFechaEsc} horaEsc={cHoraEsc} notariaEsc={cNotariaEsc} oficinaReg={cOficinaReg} catastral={cCatastral} areaVenta={cAreaVenta} linderos={cLinderos} escAntNum={cEscAntNum} escAntFecha={cEscAntFecha} escAntNotaria={cEscAntNotaria} abonoInicial={cAbonoInicial} medioSaldo={cMedioSaldo} penalPct={cPenalPct} />
+
 
                       </>
                     )}
