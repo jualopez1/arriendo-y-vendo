@@ -1335,7 +1335,7 @@ export default function Home() {
                 </div>
               )}
 
-                               <div className="bg-sky-50/80 border border-sky-200 rounded-2xl p-4 space-y-2 text-xs">
+                <div className="bg-sky-50/80 border border-sky-200 rounded-2xl p-4 space-y-2 text-xs">
                 <span className="block text-[10px] font-extrabold uppercase text-sky-800">🔑 ¿Te publicamos un inmueble? Reclámalo aquí</span>
                 <div className="flex gap-2">
                   <input placeholder="Ej: CAS-4829" value={codInput} onChange={(e) => setCodInput(e.target.value.toUpperCase())} className="flex-1 bg-white border rounded-xl px-3 py-2 font-mono font-bold uppercase" />
@@ -1358,10 +1358,11 @@ export default function Home() {
                 </div>
               </div>
 
-              {misInmuebles.filter((i) => !i.codigo_reclamo).length > 1 && (
+                             {misInmuebles.filter((i) => !i.codigo_reclamo).length > 1 && (
                 <div className="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4 space-y-3 text-xs">
 
               )}
+
 
               <div className="bg-white rounded-2xl border p-5 space-y-3">
                 <h3 className="font-extrabold text-sm">Mis Publicaciones ({misInmuebles.length})</h3>
