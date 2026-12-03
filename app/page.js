@@ -990,7 +990,8 @@ export default function Home() {
                                 <span className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Nombre Codeudor (Opcional)</span>
                                 <input placeholder="Dejar vacío si no aplica" value={cCodeudor} onChange={(e) => setCCodeudor(e.target.value)} className="w-full border rounded-xl p-2.5" />
                               </div>
-                              {cCodeudor.trim() && (
+                               {(cCodeudor || "").trim() && (
+
                                 <div>
                                   <span className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Cédula Codeudor</span>
                                   <input placeholder="Sin puntos ni espacios" value={cCodeudorCC} onChange={(e) => setCCodeudorCC(e.target.value)} className="w-full border rounded-xl p-2.5" />
