@@ -1052,10 +1052,11 @@ export default function Home() {
                                 <span className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Cédula Catastral</span>
                                 <input placeholder="Ej: 850010100... o N/A" value={cCatastral} onChange={(e) => setCCatastral(e.target.value)} className="w-full border rounded-xl p-2.5" />
                               </div>
-                              <div>
-                                <span className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Área aproximada</span>
-                                <input placeholder="Ej: 120 m² o 15 hectáreas" value={cAreaVenta} onChange={(e) => setCAreaVenta(e.target.value)} className="w-full border rounded-xl p-2.5" />
+                                                            <div>
+                                <span className="block text-[10px] font-bold uppercase text-slate-400 mb-1">{itemContrato.tipo_inmueble === "Casa" || itemContrato.tipo_inmueble === "Apartamento" ? "Área aproximada en m²" : "Área (m² o hectáreas)"}</span>
+                                <input placeholder={itemContrato.tipo_inmueble === "Casa" || itemContrato.tipo_inmueble === "Apartamento" ? "Ej: 120" : "Ej: 15 hectáreas o 500 m²"} value={cAreaVenta} onChange={(e) => setCAreaVenta(e.target.value)} className="w-full border rounded-xl p-2.5" />
                               </div>
+
                               <div>
                                 <span className="block text-[10px] font-bold uppercase text-slate-400 mb-1">No. Escritura Anterior</span>
                                 <input placeholder="Ej: 1425" value={cEscAntNum} onChange={(e) => setCEscAntNum(e.target.value)} className="w-full border rounded-xl p-2.5" />
