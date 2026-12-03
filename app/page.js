@@ -1358,10 +1358,63 @@ export default function Home() {
                 </div>
               </div>
 
-                             {misInmuebles.filter((i) => !i.codigo_reclamo).length > 1 && (
+                                          {misInmuebles.filter((i) => !i.codigo_reclamo).length > 1 && (
                 <div className="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4 space-y-3 text-xs">
-
+                  <span className="block text-[10px] font-extrabold uppercase text-[#059669]">🌐 Tu Landing Page Propia (100% Marca Blanca)</span>
+                  <div className="flex items-center bg-white border rounded-xl px-2.5 py-1.5">
+                    <span className="text-slate-400 font-mono text-[11px]">arriendo-y-vendo.vercel.app/</span>
+                    <input value={slugEdit} onChange={(e) => setSlugEdit(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))} className="flex-1 font-mono font-bold text-[#0F172A] outline-none text-[11px]" />
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <span className="block text-[10px] font-bold text-slate-500 mb-1">Fondo de página</span>
+                      <div className="grid grid-cols-2 gap-1 bg-white p-1 rounded-lg border">
+                        {["claro", "oscuro"].map((tm) => (
+                          <button type="button" key={tm} onClick={() => setTemaEdit(tm)} className={"py-1 rounded font-bold capitalize " + (temaEdit === tm ? "bg-[#0F172A] text-white" : "text-slate-500")}>{tm}</button>
+                        ))}
+                      </div>
+                    </div>
+                    <div>
+                      <span className="block text-[10px] font-bold text-slate-500 mb-1">Color de marca</span>
+                      <p className="text-[10px] text-slate-600 leading-tight pt-0.5">Se extrae automático de tu logo (o Esmeralda si no subes logo).</p>
+                    </div>
+                  </div>
+                  <label className="block bg-white border border-dashed rounded-xl p-2 text-center cursor-pointer font-bold text-slate-600">
+                    📸 {logoFile ? logoFile.name : "Subir Logo (Ajusta colores automáticamente)"}
+                    <input type="file" accept="image/*" onChange={(e) => setLogoFile(e.target.files?.[0] || null)} className="hidden" />
+                  </label>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      disabled={guardandoMarca}
+                      onClick={async () => {
+                        setGuardandoMarca(true);
+                        let logoUrl = perfil?.logo_url || null;
+                        let colorHex = perfil?.color_acento || "#059669";
+                        if (logoFile) {
+                          colorHex = await extraerColorLogo(logoFile);
+                          const p = `${session.user.id}/logo_${Date.now()}.png`;
+                          const { error } = await supabase.storage.from("fotos-inmuebles").upload(p, logoFile);
+                          if (!error) logoUrl = supabase.storage.from("fotos-inmuebles").getPublicUrl(p).data.publicUrl;
+                        }
+                        await supabase.from("perfiles").update({ slug: slugEdit, tema: temaEdit, color_acento: colorHex, logo_url: logoUrl }).eq("id", session.user.id);
+                        setGuardandoMarca(false);
+                        cargarPerfil(session.user);
+                        alert("¡Landing Page guardada con los colores de tu marca!");
+                      }}
+                      className="flex-1 bg-[#0F172A] text-white font-bold py-2 rounded-xl"
+                    >
+                      {guardandoMarca ? "Guardando..." : "Guardar Diseño"}
+                    </button>
+                    {slugEdit && (
+                      <button type="button" onClick={() => { navigator.clipboard.writeText(window.location.origin + "/" + slugEdit); setCopiadoCat(true); setTimeout(() => setCopiadoCat(false), 2500); }} className="bg-[#059669] text-white font-bold px-3 py-2 rounded-xl">
+                        {copiadoCat ? "¡Copiado!" : "Copiar Link"}
+                      </button>
+                    )}
+                  </div>
+                </div>
               )}
+
 
 
               <div className="bg-white rounded-2xl border p-5 space-y-3">
