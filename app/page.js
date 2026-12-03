@@ -700,21 +700,34 @@ export default function Home() {
               <CheckCircle2 className="w-12 h-12 text-[#059669] mx-auto" />
               <h2 className="text-xl font-extrabold">¡Inmueble Publicado!</h2>
               <p className="text-xs text-slate-500">Tu propiedad ya está activa para todo Casanare.</p>
-                            {creado.codigo_reclamo && (
+                                          {creado.codigo_reclamo && (
                 <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-2">
                   <span className="block text-[10px] font-extrabold uppercase text-amber-800">🔑 Código de Reclamo para el Dueño</span>
                   <p className="text-lg font-black tracking-widest text-[#0F172A]">{creado.codigo_reclamo}</p>
-                                     <a
-                    href={waHrefBuild(creado.whatsapp_contacto, `Hola, subi tu inmueble "${creado.titulo}" en ArriendoYVendo para ayudarte a ${creado.operacion === "Arriendo" ? "arrendarlo" : "venderlo"} rapido y sin comisiones. Si quieres administrarlo tu mismo y descargar tus contratos gratis, entra a Cuenta en ${typeof window !== "undefined" ? window.location.origin : ""} y reclama tu anuncio con el codigo: *${creado.codigo_reclamo}*`)}
+                  <input
+                    type="tel"
+                    placeholder="WhatsApp del dueño (Ej: 3101234567)"
+                    value={waReclamo}
+                    onChange={(e) => setWaReclamo(e.target.value)}
+                    className="w-full bg-white border border-amber-300 rounded-xl px-3 py-2 text-xs font-bold text-center"
+                  />
+                  <a
+                    href={waHrefBuild(waReclamo || creado.whatsapp_contacto, `Hola, subi tu inmueble "${creado.titulo}" en ArriendoYVendo para ayudarte a ${creado.operacion === "Arriendo" ? "arrendarlo" : "venderlo"} rapido y sin comisiones. Si quieres administrarlo tu mismo y descargar tus contratos gratis, entra a Cuenta en ${typeof window !== "undefined" ? window.location.origin : ""} y reclama tu anuncio con el codigo: *${creado.codigo_reclamo}*`)}
                     target="_blank"
                     rel="noreferrer"
+                    onClick={() => {
+                      const cel = String(waReclamo || "").replace(/\D/g, "");
+                      if (cel.length === 10) {
+                        supabase.from("inmuebles").update({ whatsapp_contacto: cel }).eq("id", creado.id).then(() => cargar());
+                      }
+                    }}
                     className="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5"
                   >
                     📲 Enviar Código por WhatsApp al Dueño
                   </a>
-
                 </div>
               )}
+
 
               <button onClick={(e) => compartirItem(creado, e)} className="w-full bg-[#059669] text-white font-extrabold py-3 rounded-xl text-xs flex items-center justify-center gap-2">
                 <Share2 className="w-4 h-4" /> Compartir en WhatsApp / Facebook
