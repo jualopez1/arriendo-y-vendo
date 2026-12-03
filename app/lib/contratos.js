@@ -117,13 +117,15 @@ const fmtPesos = (n) => "$" + Number(n || 0).toLocaleString("es-CO") + " COP";
           </>
 
         ) : (
-                   ) : (() => {
+                           ) : (() => {
           const totalNum = Number(item.precio || 0);
           const abonoNum = Number(abonoInicial || 0);
           const saldoNum = Math.max(0, totalNum - abonoNum);
-          const fEsc = fechaEscritura ? new Date(fechaEscritura + "T12:00:00") : new Date();
+          const fHoy = new Date();
+          const fEsc = fechaEscritura ? new Date(fechaEscritura + "T12:00:00") : fHoy;
           const fEnt = fecha ? new Date(fecha + "T12:00:00").toLocaleDateString("es-CO", { day: "numeric", month: "long", year: "numeric" }) : "[FECHA DE ENTREGA]";
-          const regCiudad = oficinaReg || (item.municipio === "Yopal" || item.municipio === "Aguazul" || item.municipio === "Maní" || item.municipio === "Tauramena" ? "Yopal" : "Paz de Ariporo");
+          const fAnt = escAntFecha ? new Date(escAntFecha + "T12:00:00").toLocaleDateString("es-CO", { day: "numeric", month: "long", year: "numeric" }) : "[FECHA ESCRITURA ANTERIOR]";
+          const regCiudad = oficinaReg || (["Yopal", "Aguazul", "Maní", "Tauramena"].includes(item.municipio) ? "Yopal" : "Paz de Ariporo");
           const notDef = notariaEsc || (item.municipio === "Yopal" ? "Primera del Círculo de Yopal" : `Única del Círculo de ${item.municipio}, Casanare`);
           return (
             <>
@@ -133,7 +135,7 @@ const fmtPesos = (n) => "$" + Number(n || 0).toLocaleString("es-CO") + " COP";
               </div>
               <p>Entre <strong>{nomD}</strong>, mayor de edad, identificado(a) con C.C. No. <strong>{ccD}</strong>, de estado civil <strong>{(duenoCivil || "Soltero(a)").toLowerCase()}</strong>, quien en adelante se denominará <strong>EL{" "}PROMETIENTE{" "}VENDEDOR</strong>, y <strong>{nomC}</strong>, mayor de edad, identificado(a) con C.C. No. <strong>{ccC}</strong>, de estado civil <strong>{(clienteCivil || "Soltero(a)").toLowerCase()}</strong>, quien en adelante se denominará <strong>EL{" "}PROMETIENTE{" "}COMPRADOR</strong>, celebramos el presente contrato de promesa de compraventa regido por las siguientes cláusulas:</p>
               <p><strong>PRIMERA - OBJETO:</strong> EL{" "}PROMETIENTE{" "}VENDEDOR se obliga a vender y transferir a título de compraventa real y efectiva a favor de EL{" "}PROMETIENTE{" "}COMPRADOR, quien a su vez se obliga a comprar, el derecho de dominio y la posesión plena que tiene y ejerce sobre el inmueble tipo <strong>{item.tipo_inmueble}</strong> ubicado en <strong>{dirExacta}, {item.barrio}, {item.municipio}, Casanare</strong>, identificado con Folio de Matrícula Inmobiliaria No. <strong>{matricula || "[NÚMERO DE MATRÍCULA]"}</strong> de la Oficina de Registro de Instrumentos Públicos de <strong>{regCiudad}</strong> y Cédula Catastral No. <strong>{catastral || "N/A"}</strong>, con un área aproximada de <strong>{areaVenta || (item.hectareas ? `${item.hectareas} hectáreas` : "[ÁREA EN M² O HECTÁREAS]")}</strong>, comprendido dentro de los siguientes linderos: <strong>{linderos || "[DESCRIPCIÓN DE LINDEROS SEGÚN ESCRITURA O CERTIFICADO DE TRADICIÓN]"}</strong>.</p>
-              <p><strong>SEGUNDA - TRADICIÓN Y SANEAMIENTO:</strong> EL{" "}PROMETIENTE{" "}VENDEDOR garantiza que adquirió el inmueble mediante Escritura Pública No. <strong>{escAntNum || "[NÚMERO ESCRITURA]"}</strong> de fecha <strong>{escAntFecha || "[FECHA ESCRITURA]"}</strong>, otorgada en la Notaría <strong>{escAntNotaria || "[NOTARÍA ANTERIOR]"}</strong>, debidamente registrada. Declara que el bien es de su exclusiva propiedad, lo posee de manera quieta, pública y pacífica, y se obliga a entregarlo libre de embargos, hipotecas, demandas civiles, condiciones resolutorias, patrimonio de familia o afectación a vivienda familiar (o a cancelarlos antes de la escritura), y a paz y salvo por concepto de impuesto predial, valorización, administración y servicios públicos domiciliarios hasta la fecha de entrega. Asimismo, saldrá al saneamiento por evicción y vicios redhibitorios conforme a la ley.</p>
+              <p><strong>SEGUNDA - TRADICIÓN Y SANEAMIENTO:</strong> EL{" "}PROMETIENTE{" "}VENDEDOR garantiza que adquirió el inmueble mediante Escritura Pública No. <strong>{escAntNum || "[NÚMERO ESCRITURA ANTERIOR]"}</strong> de fecha <strong>{fAnt}</strong>, otorgada en la Notaría <strong>{escAntNotaria || "[NÚMERO Y MUNICIPIO NOTARÍA ANTERIOR]"}</strong>, debidamente registrada. Declara que el bien es de su exclusiva propiedad, lo posee de manera quieta, pública y pacífica, y se obliga a entregarlo libre de embargos, hipotecas, demandas civiles, condiciones resolutorias, patrimonio de familia o afectación a vivienda familiar (o a cancelarlos antes de la escritura), y a paz y salvo por concepto de impuesto predial, valorización, administración y servicios públicos domiciliarios hasta la fecha de entrega. Asimismo, saldrá al saneamiento por evicción y vicios redhibitorios conforme a la ley.</p>
               <p><strong>TERCERA - PRECIO Y FORMA DE PAGO:</strong> El precio total acordado por la compraventa es la suma de <strong>{fmtPesos(totalNum)}</strong>, que EL{" "}PROMETIENTE{" "}COMPRADOR pagará a EL{" "}PROMETIENTE{" "}VENDEDOR de la siguiente manera:<br />
               1. Un primer pago (arras confirmatorias / abono inicial) por valor de <strong>{fmtPesos(abonoNum)}</strong> a la firma del presente contrato, mediante <strong>{(medioPago || "Efectivo / Transferencia").trim()}</strong>, suma que EL{" "}PROMETIENTE{" "}VENDEDOR declara recibir a satisfacción.<br />
               2. El saldo restante por valor de <strong>{fmtPesos(saldoNum)}</strong> el día del otorgamiento de la escritura pública de compraventa, mediante <strong>{(medioSaldo || "Transferencia bancaria / Cheque de gerencia").trim()}</strong>.</p>
@@ -144,13 +146,13 @@ const fmtPesos = (n) => "$" + Number(n || 0).toLocaleString("es-CO") + " COP";
               <p style={{ textAlign: "left" }}><strong>OCTAVA - NOTIFICACIONES:</strong> Para todos los efectos legales y judiciales, las partes autorizan recibir notificaciones en las siguientes direcciones:<br />
               • <strong>EL{" "}PROMETIENTE{" "}VENDEDOR:</strong> Dirección {duenoDir || "[DIRECCIÓN]"} · Correo: {duenoEmail || "[EMAIL]"}<br />
               • <strong>EL{" "}PROMETIENTE{" "}COMPRADOR:</strong> Dirección {clienteDir || "[DIRECCIÓN]"} · Correo: {clienteEmail || "[EMAIL]"}</p>
-              <p>Para constancia se firma en <strong>{item.municipio}, Casanare</strong>, a los <strong>{diaNum}</strong> días del mes de <strong>{mesNom}</strong> de <strong>{anioNum}</strong>, en dos (2) ejemplares del mismo tenor.</p>
+              <p>Para constancia se firma en <strong>{item.municipio}, Casanare</strong>, a los <strong>{fHoy.getDate()}</strong> días del mes de <strong>{fHoy.toLocaleDateString("es-CO", { month: "long" })}</strong> de <strong>{fHoy.getFullYear()}</strong>, en dos (2) ejemplares del mismo tenor.</p>
 
-              <div className="space-y-12 pt-8 text-[11px]">
-                <div className="firma-v max-w-xs pt-10">
+              <div className="pt-8 text-[11px]">
+                <div className="firma-v max-w-xs" style={{ marginTop: "75px" }}>
                   <div className="linea border-t border-slate-500 pt-1.5"><strong>{nomD}</strong><br />C.C. {ccD}<br />EL{" "}PROMETIENTE{" "}VENDEDOR · Huella</div>
                 </div>
-                <div className="firma-v max-w-xs pt-14">
+                <div className="firma-v max-w-xs" style={{ marginTop: "85px" }}>
                   <div className="linea border-t border-slate-500 pt-1.5"><strong>{nomC}</strong><br />C.C. {ccC}<br />EL{" "}PROMETIENTE{" "}COMPRADOR · Huella</div>
                 </div>
               </div>
@@ -166,6 +168,7 @@ const fmtPesos = (n) => "$" + Number(n || 0).toLocaleString("es-CO") + " COP";
     </div>
   );
 }
+
 
 
   export function ReciboContable({ numRecibo, mes, valor, medio, pagador, pagadorCC, receptor, receptorCC, inmuebleTxt, fechaPago }) {
