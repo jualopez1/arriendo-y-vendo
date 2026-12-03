@@ -58,7 +58,8 @@ const fmtPesos = (n) => "$" + Number(n || 0).toLocaleString("es-CO") + " COP";
         h2 { font-size: 13.5pt; text-align: center; text-transform: uppercase; margin: 0 0 4px; }
         .sub { font-size: 10pt; text-align: center; font-weight: bold; border-bottom: 1px solid #64748b; padding-bottom: 8px; margin-bottom: 14px; }
         p { margin: 0 0 9px; text-align: justify; }
-        .firma-v { margin-top: 34px; max-width: 340px; font-size: 11pt; }
+        .firma-v { margin-top: 75px; max-width: 340px; font-size: 11pt; }
+
         .linea { border-top: 1px solid #334155; padding-top: 5px; }
         .pie { margin-top: 28px; text-align: right; font-family: Arial, sans-serif; font-size: 8pt; color: #94a3b8; }
       </style></head><body>${clon.innerHTML}
