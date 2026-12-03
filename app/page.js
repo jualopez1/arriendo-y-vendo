@@ -1482,37 +1482,50 @@ export default function Home() {
 
 
 
-              <div className="bg-white rounded-2xl border p-5 space-y-3">
+                             <div className="bg-white rounded-2xl border p-5 space-y-3">
                 <h3 className="font-extrabold text-sm">Mis Publicaciones ({misInmuebles.length})</h3>
                 {misInmuebles.map((item) => (
-                  <div key={item.id} className="border rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div>
-                      <p className="font-bold text-xs">{item.titulo}</p>
-                      <p className="text-[11px] font-bold text-[#059669]">{fmt(item.precio)} · <span className="uppercase">{item.estado}</span></p>
-                      {item.codigo_reclamo && <span className="inline-block mt-1 text-[10px] font-mono font-bold bg-amber-100 text-amber-900 px-2 py-0.5 rounded">🔑 En custodia · Código: {item.codigo_reclamo}</span>}
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <button onClick={(e) => compartirItem(item, e)} className="bg-slate-100 text-slate-700 text-[11px] font-bold px-2.5 py-1.5 rounded-lg">↗️ Compartir</button>
-                      {item.estado === "activo" ? (
-                        <button
-                          onClick={async () => {
-                            const nuevo = item.operacion === "Arriendo" ? "arrendado" : "vendido";
-                            await supabase.from("inmuebles").update({ estado: nuevo }).eq("id", item.id);
-                            setItemContrato({ ...item, estado: nuevo });
-                            setCDir(item.direccion_privada || "");
-                            setSubDoc("contrato");
-                            setTab("contratos");
-                            cargar();
-                          }}
-                          className="bg-[#059669] text-white text-[11px] font-bold px-3 py-1.5 rounded-lg"
-                        >
-                          ✅ {item.operacion === "Arriendo" ? "¡Lo arrendé!" : "¡Lo vendí!"}
-                        </button>
-                      ) : (
-                        <button onClick={() => { setItemContrato(item); setCDir(item.direccion_privada || ""); setSubDoc("contrato"); setTab("contratos"); }} className="bg-[#0F172A] text-white text-[11px] font-bold px-3 py-1.5 rounded-lg">
-                          📄 Ver Contrato
-                        </button>
-                      )}
+                  <div key={item.id} className="border rounded-xl p-3 space-y-2.5">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div>
+                        <p className="font-bold text-xs">{item.titulo}</p>
+                        <p className="text-[11px] font-bold text-[#059669]">{fmt(item.precio)} · <span className="uppercase">{item.estado}</span></p>
+                        {item.codigo_reclamo && (
+                          <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                            <span className="text-[10px] font-mono font-bold bg-amber-100 text-amber-900 px-2 py-0.5 rounded">🔑 En custodia · Código: {item.codigo_reclamo}</span>
+                            <a href={waHrefBuild(item.whatsapp_contacto, `Hola, subi tu inmueble "${item.titulo}" para ayudarte a ${item.operacion === "Arriendo" ? "arrendarlo" : "venderlo"} rapido y sin comisiones. Entra a Cuenta en ${typeof window !== "undefined" ? window.location.origin : ""} y reclama tu anuncio con el codigo: *${item.codigo_reclamo}*`)} target="_blank" rel="noreferrer" className="text-[10px] font-extrabold bg-amber-500 text-slate-950 px-2 py-0.5 rounded">📲 Reenviar Código</a>
+                          </div>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <button onClick={(e) => compartirItem(item, e)} className="bg-slate-100 text-slate-700 text-[11px] font-bold px-2.5 py-1.5 rounded-lg">↗️ Compartir</button>
+                        <button onClick={() => setEditItem({ ...item })} className="bg-sky-50 text-sky-700 text-[11px] font-bold px-2.5 py-1.5 rounded-lg">✏️ Editar</button>
+                        {item.estado === "activo" ? (
+                          <>
+                            <button onClick={async () => { await supabase.from("inmuebles").update({ estado: "pausado" }).eq("id", item.id); cargar(); }} className="bg-slate-100 text-slate-600 text-[11px] font-bold px-2.5 py-1.5 rounded-lg">⏸️ Pausar</button>
+                            <button
+                              onClick={async () => {
+                                const nuevo = item.operacion === "Arriendo" ? "arrendado" : "vendido";
+                                await supabase.from("inmuebles").update({ estado: nuevo }).eq("id", item.id);
+                                setItemContrato({ ...item, estado: nuevo });
+                                setCDir(item.direccion_privada || "");
+                                setSubDoc("contrato");
+                                setTab("contratos");
+                                cargar();
+                              }}
+                              className="bg-[#059669] text-white text-[11px] font-bold px-3 py-1.5 rounded-lg"
+                            >
+                              ✅ {item.operacion === "Arriendo" ? "¡Lo arrendé!" : "¡Lo vendí!"}
+                            </button>
+                          </>
+                        ) : (
+                          <>
+                            <button onClick={async () => { await supabase.from("inmuebles").update({ estado: "activo", creado_en: new Date().toISOString() }).eq("id", item.id); cargar(); }} className="bg-emerald-50 text-[#059669] text-[11px] font-bold px-2.5 py-1.5 rounded-lg">🔄 Reactivar</button>
+                            <button onClick={() => { setItemContrato(item); setCDir(item.direccion_privada || ""); setSubDoc("contrato"); setTab("contratos"); }} className="bg-[#0F172A] text-white text-[11px] font-bold px-3 py-1.5 rounded-lg">📄 Contrato</button>
+                          </>
+                        )}
+                        <button onClick={async () => { if (confirm("¿Eliminar esta publicación definitivamente?")) { await supabase.from("inmuebles").delete().eq("id", item.id); cargar(); } }} className="bg-red-50 text-red-600 text-[11px] font-bold px-2 py-1.5 rounded-lg" title="Eliminar">🗑️</button>
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -1522,12 +1535,65 @@ export default function Home() {
         </main>
       )}
 
+      {editItem && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              await supabase.from("inmuebles").update({
+                titulo: editItem.titulo,
+                precio: Number(editItem.precio),
+                barrio: editItem.barrio,
+                whatsapp_contacto: String(editItem.whatsapp_contacto || "").replace(/\D/g, ""),
+                descripcion: editItem.descripcion
+              }).eq("id", editItem.id);
+              setEditItem(null);
+              cargar();
+            }}
+            className="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 text-xs shadow-xl"
+          >
+            <div className="flex justify-between items-center">
+              <h3 className="font-extrabold text-sm">✏️ Editar Publicación</h3>
+              <button type="button" onClick={() => setEditItem(null)}><X className="w-4 h-4" /></button>
+            </div>
+            <div>
+              <span className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Título del anuncio</span>
+              <input required value={editItem.titulo} onChange={(e) => setEditItem({ ...editItem, titulo: e.target.value })} className="w-full border rounded-xl p-2.5 font-bold" />
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <span className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Precio (COP)</span>
+                <input type="number" required value={editItem.precio} onChange={(e) => setEditItem({ ...editItem, precio: e.target.value })} className="w-full border rounded-xl p-2.5 font-bold" />
+              </div>
+              <div>
+                <span className="block text-[10px] font-bold uppercase text-slate-400 mb-1">WhatsApp contacto</span>
+                <input type="tel" required value={editItem.whatsapp_contacto} onChange={(e) => setEditItem({ ...editItem, whatsapp_contacto: e.target.value })} className="w-full border rounded-xl p-2.5" />
+              </div>
+            </div>
+            <div>
+              <span className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Barrio / Vereda</span>
+              <input required value={editItem.barrio} onChange={(e) => setEditItem({ ...editItem, barrio: e.target.value })} className="w-full border rounded-xl p-2.5" />
+            </div>
+            <div>
+              <span className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Descripción</span>
+              <textarea rows={3} value={editItem.descripcion} onChange={(e) => setEditItem({ ...editItem, descripcion: e.target.value })} className="w-full border rounded-xl p-2.5" />
+            </div>
+            <button type="submit" className="w-full bg-[#059669] text-white font-extrabold py-3 rounded-xl">Guardar Cambios</button>
+          </form>
+        </div>
+      )}
+
+      <footer className="max-w-6xl mx-auto px-4 pt-8 pb-4 text-center text-[10px] text-slate-400">
+        Plataforma tecnológica de contacto directo entre particulares · Tratamiento de datos personales conforme a la Ley 1581 de 2012 (Colombia).
+      </footer>
+
       <nav className="md:hidden fixed bottom-0 inset-x-0 bg-white border-t grid grid-cols-4 h-16">
         <button onClick={() => setTab("explorar")} className={"flex flex-col items-center justify-center text-[10px] font-bold " + (tab === "explorar" ? "text-[#059669]" : "text-slate-500")}><MapPin className="w-5 h-5" />Explorar</button>
         <button onClick={() => setTab("publicar")} className={"flex flex-col items-center justify-center text-[10px] font-bold " + (tab === "publicar" ? "text-[#059669]" : "text-slate-500")}><PlusCircle className="w-5 h-5" />Publicar</button>
         <button onClick={() => setTab("contratos")} className={"flex flex-col items-center justify-center text-[10px] font-bold " + (tab === "contratos" ? "text-[#059669]" : "text-slate-500")}><FileText className="w-5 h-5" />Contratos</button>
         <button onClick={() => setTab("cuenta")} className={"flex flex-col items-center justify-center text-[10px] font-bold " + (tab === "cuenta" ? "text-[#059669]" : "text-slate-500")}><User className="w-5 h-5" />Cuenta</button>
       </nav>
+
     </div>
   );
 }
