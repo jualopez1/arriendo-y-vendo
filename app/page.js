@@ -104,6 +104,12 @@ export default function Home() {
   const [cClienteCC, setCClienteCC] = useState("");
   const [cFecha, setCFecha] = useState("");
   const [cMatricula, setCMatricula] = useState("");
+  const [cMedioPago, setCMedioPago] = useState("Efectivo / Transferencia");
+  const [cDuenoDir, setCDuenoDir] = useState("");
+  const [cDuenoEmail, setCDuenoEmail] = useState("");
+  const [cClienteEmail, setCClienteEmail] = useState("");
+  const [cCodeudor, setCCodeudor] = useState("");
+  const [cCodeudorCC, setCCodeudorCC] = useState("");
   const [cFechaEsc, setCFechaEsc] = useState("");
 
   const [rMes, setRMes] = useState("Diciembre 2026");
