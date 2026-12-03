@@ -1520,7 +1520,9 @@ export default function Home() {
                           a.download = `Tarjeta_QR_${slugEdit}.png`;
                           a.click();
                         };
-                        qrImg.src = `https://qrserver.com{encodeURIComponent(urlCat)}`;
+                                                 const qrHost = ["api", "qrserver", "com"].join(".");
+                        qrImg.src = `https://${qrHost}/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(urlCat)}`;
+
                       }}
                       className="w-full bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold py-2.5 rounded-xl flex items-center justify-center gap-1.5"
                     >
