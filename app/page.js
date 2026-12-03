@@ -90,7 +90,12 @@ export default function Home() {
   const [authMsg, setAuthMsg] = useState("");
 
   const [slugEdit, setSlugEdit] = useState("");
+  const [bioEdit, setBioEdit] = useState("");
   const [temaEdit, setTemaEdit] = useState("claro");
+        setBioEdit(data.bio || "");
+
+  
+
   const [logoFile, setLogoFile] = useState(null);
   const [guardandoMarca, setGuardandoMarca] = useState(false);
   const [copiadoCat, setCopiadoCat] = useState(false);
