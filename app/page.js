@@ -314,6 +314,7 @@ export default function Home() {
       const { error } = await supabase.storage.from("fotos-inmuebles").upload(path, optimizada, { contentType: "image/jpeg" });
       if (!error) urls.push(supabase.storage.from("fotos-inmuebles").getPublicUrl(path).data.publicUrl);
     }
+         const codReclamo = esAdmin ? "CAS-" + Math.floor(1000 + Math.random() * 9000) : null;
     const { data, error } = await supabase.from("inmuebles").insert([{
       usuario_id: session.user.id, operacion: op, tipo_inmueble: tipo, es_hotel_mensual: tipo === "Habitación" ? hotel : false,
       municipio: mun, barrio: barrio.trim() || "Zona Central", direccion_privada: dir.trim(),
@@ -323,11 +324,12 @@ export default function Home() {
       habitaciones: tipo === "Lote" ? 0 : hab, banos: tipo === "Lote" ? 0 : banos,
       piso: tipo === "Apartamento" ? piso : null, hectareas: tipo === "Finca" ? Number(ha || 0) : null,
       parqueadero: (tipo === "Lote" || tipo === "Finca") ? "No" : parq, patio, cocina, sala, comedor, servicios: serv,
-      termino_contrato: hotel ? "Por mes" : contrato, extras, fotos: urls
+      termino_contrato: hotel ? "Por mes" : contrato, extras, fotos: urls, codigo_reclamo: codReclamo
     }]).select().single();
     setEnviando(false);
     if (error) return alert(error.message);
     setCreado(data); setBarrio(""); setDir(""); setFotos([]); cargar();
+
   }
 
   async function handleAuth(e) {
