@@ -94,6 +94,8 @@ export default function Home() {
   const [logoFile, setLogoFile] = useState(null);
   const [guardandoMarca, setGuardandoMarca] = useState(false);
   const [copiadoCat, setCopiadoCat] = useState(false);
+    const [codInput, setCodInput] = useState("");
+
 
   const [subDoc, setSubDoc] = useState("contrato");
   const [itemContrato, setItemContrato] = useState(null);
