@@ -1369,6 +1369,7 @@ export default function Home() {
                     <div>
                       <p className="font-bold text-xs">{item.titulo}</p>
                       <p className="text-[11px] font-bold text-[#059669]">{fmt(item.precio)} · <span className="uppercase">{item.estado}</span></p>
+                      {item.codigo_reclamo && <span className="inline-block mt-1 text-[10px] font-mono font-bold bg-amber-100 text-amber-900 px-2 py-0.5 rounded">🔑 En custodia · Código: {item.codigo_reclamo}</span>}
                     </div>
                     <div className="flex items-center gap-1.5">
                       <button onClick={(e) => compartirItem(item, e)} className="bg-slate-100 text-slate-700 text-[11px] font-bold px-2.5 py-1.5 rounded-lg">↗️ Compartir</button>
