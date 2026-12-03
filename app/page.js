@@ -1365,8 +1365,40 @@ export default function Home() {
                       ))}
                     </div>
                   )}
+                                   {alertasAdmin.length > 0 && (
+                    <div className="border-t border-slate-700 pt-3 space-y-2">
+                      <span className="block text-[10px] font-extrabold uppercase text-sky-300">🔔 Buscadores esperando inmueble ({alertasAdmin.length})</span>
+                      <div className="space-y-1.5 max-h-40 overflow-y-auto">
+                        {alertasAdmin.map((a) => (
+                          <div key={a.id} className="bg-slate-800 rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs">
+                            <div>
+                              <p className="font-bold">{a.operacion} en {a.municipio}</p>
+                              <p className="text-[10px] text-slate-400">WA: {a.contacto}</p>
+                            </div>
+                            <a href={waHrefBuild(a.contacto, `Hola, vimos tu solicitud buscando ${a.operacion.toLowerCase()} en ${a.municipio}. ¡Ya tenemos opciones disponibles!`)} target="_blank" rel="noreferrer" className="bg-sky-600 text-white font-bold px-2.5 py-1 rounded-lg text-[11px] shrink-0">📲 Avisar</a>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
+
+              {favoritos.length > 0 && (
+                <div className="bg-white rounded-2xl border p-5 space-y-2.5">
+                  <h3 className="font-extrabold text-sm">❤️ Mis Favoritos ({favoritos.length})</h3>
+                  {inmuebles.filter((i) => favoritos.includes(i.id)).map((fav) => (
+                    <div key={fav.id} className="border rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs">
+                      <div onClick={() => { setDetalle(fav); setTab("explorar"); }} className="cursor-pointer flex-1 truncate">
+                        <p className="font-bold truncate">{fav.titulo}</p>
+                        <p className="text-[11px] font-bold text-[#059669]">{fmt(fav.precio)} · {fav.municipio}</p>
+                      </div>
+                      <button type="button" onClick={() => toggleFav(fav.id)} className="text-[11px] font-bold text-red-500 bg-red-50 px-2.5 py-1 rounded-lg shrink-0">Quitar ❤️</button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
 
                 <div className="bg-sky-50/80 border border-sky-200 rounded-2xl p-4 space-y-2 text-xs">
                 <span className="block text-[10px] font-extrabold uppercase text-sky-800">🔑 ¿Te publicamos un inmueble? Reclámalo aquí</span>
