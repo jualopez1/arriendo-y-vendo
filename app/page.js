@@ -702,14 +702,15 @@ export default function Home() {
                 <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-2">
                   <span className="block text-[10px] font-extrabold uppercase text-amber-800">🔑 Código de Reclamo para el Dueño</span>
                   <p className="text-lg font-black tracking-widest text-[#0F172A]">{creado.codigo_reclamo}</p>
-                  <a
-                    href={waHrefBuild(creado.whatsapp_contacto, `Hola, subí tu inmueble "${creado.titulo}" en ArriendoYVendo.com para ayudarte a ${creado.operacion === "Arriendo" ? "arrendarlo" : "venderlo"} rápido y sin comisiones. Si quieres administrarlo tú mismo y descargar tus contratos gratis, entra a Cuenta en https://arriendo-y-vendo.vercel.app y reclama tu anuncio con el código: *${creado.codigo_reclamo}*`)}
+                                     <a
+                    href={waHrefBuild(creado.whatsapp_contacto, `Hola, subi tu inmueble "${creado.titulo}" en ArriendoYVendo para ayudarte a ${creado.operacion === "Arriendo" ? "arrendarlo" : "venderlo"} rapido y sin comisiones. Si quieres administrarlo tu mismo y descargar tus contratos gratis, entra a Cuenta en ${typeof window !== "undefined" ? window.location.origin : ""} y reclama tu anuncio con el codigo: *${creado.codigo_reclamo}*`)}
                     target="_blank"
                     rel="noreferrer"
                     className="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5"
                   >
                     📲 Enviar Código por WhatsApp al Dueño
                   </a>
+
                 </div>
               )}
 
