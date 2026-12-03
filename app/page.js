@@ -92,9 +92,7 @@ export default function Home() {
   const [slugEdit, setSlugEdit] = useState("");
   const [bioEdit, setBioEdit] = useState("");
   const [temaEdit, setTemaEdit] = useState("claro");
-        setBioEdit(data.bio || "");
-
-  
+      
 
   const [logoFile, setLogoFile] = useState(null);
   const [guardandoMarca, setGuardandoMarca] = useState(false);
@@ -188,13 +186,15 @@ export default function Home() {
   async function cargarPerfil(user) {
     const { data } = await supabase.from("perfiles").select("*").eq("id", user.id).single();
     const soyAdmin = user.email === "jualopez17@gmail.com";
-    if (data) {
+        if (data) {
       setPerfil(data);
       if (data.whatsapp && !soyAdmin) setTel(data.whatsapp);
       if (data.nombre) { setCDueno(data.nombre); setRReceptor(data.nombre); }
       setSlugEdit(data.slug || data.nombre?.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "");
       setTemaEdit(data.tema || "claro");
+      setBioEdit(data.bio || "");
     }
+
     const { data: conts } = await supabase.from("contactos_realizados").select("inmueble_id").eq("usuario_id", user.id);
     if (conts) setMisContactos(conts.map((c) => c.inmueble_id));
     if (soyAdmin) {
