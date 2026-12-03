@@ -4,73 +4,143 @@ import React, { useRef, useState } from "react";
 const fmtCC = (cc) => String(cc || "").replace(/\D/g, "").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 const fmtPesos = (n) => "$" + Number(n || 0).toLocaleString("es-CO") + " COP";
 
-export function DocumentoLegal({ item, dir, dueno, duenoCC, cliente, clienteCC, fecha, matricula, fechaEscritura }) {
+ export function DocumentoLegal({ item, dir, matricula, medioPago, dueno, duenoCC, duenoDir, duenoEmail, cliente, clienteCC, clienteEmail, codeudor, codeudorCC, fecha, fechaEscritura }) {
+  const sigRef = useRef(null);
+  const [dib, setDib] = useState(false);
   if (!item) return null;
   const esArriendo = item.operacion === "Arriendo";
-  const nomD = (dueno || "[NOMBRE DEL PROPIETARIO]").toUpperCase();
+  const nomD = (dueno || "[NOMBRE DEL ARRENDADOR]").toUpperCase();
   const nomC = (cliente || (esArriendo ? "[NOMBRE DEL ARRENDATARIO]" : "[NOMBRE DEL COMPRADOR]")).toUpperCase();
   const ccD = fmtCC(duenoCC) || "[CÉDULA]";
   const ccC = fmtCC(clienteCC) || "[CÉDULA]";
+  const tieneCod = Boolean(codeudor && codeudor.trim());
+  const nomCod = tieneCod ? codeudor.trim().toUpperCase() : "";
+  const ccCod = fmtCC(codeudorCC) || "[CÉDULA]";
   const dirExacta = dir || `${item.barrio}, ${item.municipio} (Casanare)`;
+  const matTxt = matricula ? ` identificado con Folio de Matrícula Inmobiliaria No. ${matricula},` : "";
+
+  const fObj = fecha ? new Date(fecha + "T12:00:00") : new Date();
+  const diaNum = fObj.getDate();
+  const mesNom = fObj.toLocaleDateString("es-CO", { month: "long" });
+  const anioNum = fObj.getFullYear();
 
   const detalleInmueble = item.tipo_inmueble === "Lote"
-    ? `un lote de terreno ubicado en ${dirExacta}, sector ${item.barrio}, municipio de ${item.municipio} (Casanare), con servicios: ${String(item.servicios || "instalados").toLowerCase()} y documentación: ${item.termino_contrato || "escritura al día"}.`
+    ? `Lote de terreno en ${dirExacta}, sector ${item.barrio}, ${item.municipio} (Casanare),${matTxt} con servicios (${String(item.servicios || "instalados").toLowerCase()}) y documentación (${item.termino_contrato || "escritura al día"})`
     : item.tipo_inmueble === "Finca"
-    ? `un predio rural (finca) ubicado en ${dirExacta}, vereda/sector ${item.barrio}, municipio de ${item.municipio} (Casanare), con una extensión aproximada de ${item.hectareas || 0} hectáreas${item.habitaciones > 0 ? `, el cual cuenta con vivienda de ${item.habitaciones} habitaciones y ${item.banos} baños` : ""}, cocina (${item.cocina ? "Sí" : "No"}) y servicios: ${String(item.servicios || "instalados").toLowerCase()}.`
-    : `un inmueble urbano tipo ${item.tipo_inmueble.toLowerCase()} ubicado en ${dirExacta}, barrio/sector ${item.barrio}, municipio de ${item.municipio} (Casanare), que consta de ${item.habitaciones} habitación(es), ${item.banos} baño(s)${item.piso ? `, ubicado en el piso ${item.piso}` : ""}, patio (${item.patio ? "Sí" : "No"}), cocina (${item.cocina ? "Sí" : "No"}), sala (${item.sala ? "Sí" : "No"}), comedor (${item.comedor ? "Sí" : "No"}), parqueadero (${item.parqueadero || "No"}) y servicios: ${String(item.servicios || "instalados").toLowerCase()}.`;
+    ? `Predio rural (finca) en ${dirExacta}, vereda ${item.barrio}, ${item.municipio} (Casanare),${matTxt} con extensión aproximada de ${item.hectareas || 0} hectáreas${item.habitaciones > 0 ? `, vivienda de ${item.habitaciones} habitaciones y ${item.banos} baños` : ""} y cocina (${item.cocina ? "Sí" : "No"})`
+    : `${item.tipo_inmueble} ubicado en ${dirExacta}, barrio ${item.barrio}, ${item.municipio} (Casanare),${matTxt} que consta de ${item.habitaciones} habitación(es), ${item.banos} baño(s)${item.piso ? ` (piso ${item.piso})` : ""}, patio (${item.patio ? "Sí" : "No"}), cocina (${item.cocina ? "Sí" : "No"}), sala (${item.sala ? "Sí" : "No"}), comedor (${item.comedor ? "Sí" : "No"}) y parqueadero (${item.parqueadero || "No"})`;
 
-  if (esArriendo) {
-    return (
-      <div id="area-impresion" className="bg-white text-slate-900 p-6 sm:p-10 rounded-xl border border-slate-300 text-[12px] leading-relaxed space-y-3 font-serif">
-        <div className="text-center border-b border-slate-400 pb-3 space-y-1">
-          <h2 className="text-base font-bold uppercase tracking-wide">CONTRATO DE ARRENDAMIENTO DE INMUEBLE</h2>
-          <p className="text-[11px] font-semibold">LEY 820 DE 2003 Y CÓDIGO CIVIL COLOMBIANO · REPÚBLICA DE COLOMBIA</p>
-        </div>
-        <p>Entre los suscritos a saber: <strong>{nomD}</strong>, mayor de edad, identificado(a) con Cédula de Ciudadanía No. <strong>{ccD}</strong>, quien en adelante se denominará <strong>EL ARRENDADOR</strong>, y <strong>{nomC}</strong>, mayor de edad, identificado(a) con Cédula de Ciudadanía No. <strong>{ccC}</strong>, quien en adelante se denominará <strong>EL ARRENDATARIO</strong>, hemos celebrado el presente Contrato de Arrendamiento regido por las siguientes cláusulas:</p>
-        <p><strong>PRIMERA - OBJETO:</strong> EL ARRENDADOR entrega a título de arrendamiento a EL ARRENDATARIO, y este recibe al mismo título, {detalleInmueble}</p>
-        <p><strong>SEGUNDA - DESTINACIÓN:</strong> EL ARRENDATARIO destinará el inmueble exclusivamente para vivienda familiar o alojamiento lícito, quedándole prohibido darle uso comercial no autorizado, subarrendar total o parcialmente o ceder este contrato sin autorización escrita de EL ARRENDADOR.</p>
-        <p><strong>TERCERA - TÉRMINO Y PRÓRROGAS:</strong> El término de duración del presente contrato es de <strong>{item.termino_contrato || "12 meses"}</strong>, contados a partir del <strong>{fecha || "[FECHA DE INICIO]"}</strong>. Vencido el plazo inicial, se prorrogará automáticamente por períodos iguales si ninguna de las partes manifiesta por escrito su intención de darlo por terminado con antelación no inferior a tres (3) meses (Art. 6 Ley 820 de 2003).</p>
-        <p><strong>CUARTA - CANON Y FORMA DE PAGO:</strong> El canon mensual de arrendamiento se fija en la suma de <strong>{fmtPesos(item.precio)}</strong>, pagaderos de manera anticipada dentro de los primeros cinco (5) días calendario de cada mes. Cada doce (12) meses de ejecución, el canon se reajustará en un porcentaje igual al cien por ciento (100%) del incremento del Índice de Precios al Consumidor (IPC) certificado por el DANE para el año inmediatamente anterior.</p>
-        <p><strong>QUINTA - SERVICIOS PÚBLICOS:</strong> Respecto a los servicios públicos domiciliarios del inmueble, las partes acuerdan la modalidad: <strong>{item.servicios || "No incluidos"}</strong>. En caso de no estar incluidos en el canon, su pago oportuno y reconexiones correrán por cuenta exclusiva de EL ARRENDATARIO, prestando este contrato mérito ejecutivo para su cobro.</p>
-        <p><strong>SEXTA - ESTADO DEL INMUEBLE Y REPARACIONES:</strong> EL ARRENDATARIO declara haber recibido el inmueble en buen estado de conservación y funcionamiento, obligándose a restituirlo en las mismas condiciones, salvo el deterioro natural por el uso legítimo. Las reparaciones locativas serán de cargo de EL ARRENDATARIO y no podrá realizar mejoras estructurales sin permiso escrito de EL ARRENDADOR.</p>
-        <p><strong>SÉPTIMA - CLÁUSULA PENAL:</strong> El incumplimiento de cualquiera de las obligaciones contenidas en este contrato constituirá en mora al incumplido y lo obligará a pagar a la parte cumplida, a título de pena, una suma equivalente a <strong>dos (2) cánones mensuales de arrendamiento</strong> vigentes, sin perjuicio de la restitución inmediata del inmueble y del cobro de los saldos adeudados (Art. 1592 C.C.).</p>
-        <p><strong>OCTAVA - MÉRITO EJECUTIVO:</strong> El presente documento presta mérito ejecutivo para exigir el pago de cánones, servicios públicos, cláusula penal y perjuicios, sin necesidad de requerimiento judicial o privado previo, al cual renuncian expresamente las partes (Art. 422 C.G.P.).</p>
-        <p><strong>NOVENA - TRATO DIRECTO Y DOMICILIO:</strong> Las partes declaran que celebran este acuerdo de manera directa y libre en el municipio de <strong>{item.municipio}, Casanare</strong>, eximiendo de toda responsabilidad contractual a la plataforma tecnológica ArriendoYVendo.com. Para constancia se firma en dos ejemplares del mismo tenor:</p>
-        <div className="grid grid-cols-2 gap-8 pt-10 text-center text-[11px]">
-          <div className="border-t border-slate-500 pt-2">
-            <strong>{nomD}</strong><br />C.C. {ccD}<br />EL ARRENDADOR · Huella
-          </div>
-          <div className="border-t border-slate-500 pt-2">
-            <strong>{nomC}</strong><br />C.C. {ccC}<br />EL ARRENDATARIO · Huella
-          </div>
-        </div>
-      </div>
-    );
-  }
+  const pos = (e) => {
+    const c = sigRef.current, r = c.getBoundingClientRect(), p = e.touches ? e.touches[0] : e;
+    return { x: (p.clientX - r.left) * (c.width / r.width), y: (p.clientY - r.top) * (c.height / r.height) };
+  };
+  const iniF = (e) => { setDib(true); const ctx = sigRef.current.getContext("2d"); const { x, y } = pos(e); ctx.beginPath(); ctx.moveTo(x, y); };
+  const movF = (e) => {
+    if (!dib) return; if (e.cancelable) e.preventDefault();
+    const ctx = sigRef.current.getContext("2d"); ctx.lineWidth = 2.2; ctx.lineCap = "round"; ctx.strokeStyle = "#0F172A";
+    const { x, y } = pos(e); ctx.lineTo(x, y); ctx.stroke();
+  };
+
+  const descargarContratoPDF = () => {
+    const el = document.getElementById("area-contrato-limpio");
+    const firmaData = sigRef.current ? sigRef.current.toDataURL("image/png") : "";
+    if (!el) return;
+    const clon = el.cloneNode(true);
+    clon.querySelectorAll(".no-pdf").forEach((n) => n.remove());
+    const slot = clon.querySelector(".firma-digital-slot");
+    if (slot && firmaData) slot.innerHTML = `<img src="${firmaData}" style="height:62px;display:block;" />`;
+    const w = window.open("", "_blank", "width=850,height=900");
+    if (!w) return alert("Permite las ventanas emergentes en tu navegador para descargar el PDF.");
+    w.document.write(`<!DOCTYPE html><html><head><title>Contrato_${item.operacion}</title>
+      <style>
+        @page { size: letter; margin: 18mm; }
+        body { margin: 0; font-family: "Times New Roman", Georgia, serif; color: #0f172a; background: #fff; font-size: 11.5pt; line-height: 1.5; }
+        h2 { font-size: 13.5pt; text-align: center; text-transform: uppercase; margin: 0 0 4px; }
+        .sub { font-size: 10pt; text-align: center; font-weight: bold; border-bottom: 1px solid #64748b; padding-bottom: 8px; margin-bottom: 14px; }
+        p { margin: 0 0 9px; text-align: justify; }
+        .firma-v { margin-top: 34px; max-width: 340px; font-size: 11pt; }
+        .linea { border-top: 1px solid #334155; padding-top: 5px; }
+        .pie { margin-top: 28px; text-align: right; font-family: Arial, sans-serif; font-size: 8pt; color: #94a3b8; }
+      </style></head><body>${clon.innerHTML}
+      <script>window.onload = function(){ window.print(); window.onafterprint = function(){ window.close(); }; };</script>
+    </body></html>`);
+    w.document.close();
+  };
   return (
-    <div id="area-impresion" className="bg-white text-slate-900 p-6 sm:p-10 rounded-xl border border-slate-300 text-[12px] leading-relaxed space-y-3 font-serif">
-      <div className="text-center border-b border-slate-400 pb-3 space-y-1">
-        <h2 className="text-base font-bold uppercase tracking-wide">CONTRATO DE PROMESA DE COMPRAVENTA DE INMUEBLE</h2>
-        <p className="text-[11px] font-semibold">ARTÍCULO 1611 CÓDIGO CIVIL Y LEY 1579 DE 2012 · REPÚBLICA DE COLOMBIA</p>
+    <div className="space-y-3">
+      <div id="area-contrato-limpio" className="bg-white text-slate-900 p-6 sm:p-10 rounded-xl border border-slate-300 text-[12px] leading-relaxed space-y-3 font-serif">
+        {esArriendo ? (
+          <>
+            <div className="sub text-center border-b border-slate-400 pb-3 space-y-1">
+              <h2 className="text-base font-bold uppercase tracking-wide">CONTRATO DE ARRENDAMIENTO DE VIVIENDA URBANA</h2>
+              <p className="text-[11px] font-semibold">Ley 820 de 2003 · República de Colombia</p>
+            </div>
+            <p>Entre <strong>{nomD}</strong>, mayor de edad, identificado(a) con C.C. No. <strong>{ccD}</strong>, quien se denominará <strong>EL ARRENDADOR</strong>, y <strong>{nomC}</strong>, mayor de edad, identificado(a) con C.C. No. <strong>{ccC}</strong>, quien se denominará <strong>EL ARRENDATARIO</strong>{tieneCod ? <> (junto con <strong>{nomCod}</strong>, identificado(a) con C.C. No. <strong>{ccCod}</strong> en calidad de <strong>DEUDOR SOLIDARIO</strong>)</> : ""}, celebramos el presente contrato regido por las siguientes cláusulas:</p>
+            <p><strong>PRIMERA - OBJETO Y DESTINACIÓN:</strong> EL ARRENDADOR entrega a título de arrendamiento a EL ARRENDATARIO el inmueble ubicado en <strong>{dirExacta}, {item.barrio}, {item.municipio} (Casanare)</strong>, que consta de: <strong>{detalleInmueble}</strong>. El inmueble se destinará exclusivamente para vivienda urbana familiar. Queda prohibido darle uso comercial, subarrendar total o parcialmente, ceder este contrato sin autorización escrita de EL ARRENDADOR, o utilizarlo para almacenar, fabricar o comercializar sustancias ilícitas, estupefacientes o realizar cualquier actividad contraria a la ley, lo cual facultará a EL ARRENDADOR para dar por terminado el contrato de inmediato y exigir la restitución del inmueble (Art. 22, num. 4, Ley 820 de 2003).</p>
+            <p><strong>SEGUNDA - TÉRMINO Y PRÓRROGAS:</strong> La duración inicial será de <strong>{item.termino_contrato || "12 meses"}</strong> contados a partir del <strong>{fecha || "[FECHA DE INICIO]"}</strong>. Vencido este plazo, se prorrogará automáticamente por períodos iguales, salvo que alguna de las partes manifieste por escrito su intención de terminarlo con una antelación no inferior a tres (3) meses al vencimiento, cumpliendo las causales e indemnizaciones de ley (Arts. 6, 22, 23 y 24, Ley 820 de 2003).</p>
+            <p><strong>TERCERA - CANON Y REAJUSTE:</strong> El canon mensual de arrendamiento es de <strong>{fmtPesos(item.precio)}</strong>, pagaderos anticipadamente dentro de los primeros cinco (5) días calendario de cada mes mediante <strong>{medioPago || "Efectivo / Transferencia"}</strong>. Cada doce (12) meses de ejecución del contrato, el canon se reajustará en un porcentaje máximo igual al cien por ciento (100%) del Índice de Precios al Consumidor (IPC) certificado por el DANE para el año calendario inmediatamente anterior (Art. 20, Ley 820 de 2003).</p>
+            <p><strong>CUARTA - SERVICIOS PÚBLICOS:</strong> Respecto a los servicios públicos domiciliarios, las partes acuerdan la modalidad: <strong>{item.servicios || "A cargo exclusivo de EL ARRENDATARIO"}</strong>. En los servicios que corran por cuenta de EL ARRENDATARIO, este deberá pagarlos puntualmente y entregar los recibos cancelados cuando EL ARRENDADOR los solicite. EL ARRENDADOR queda facultado para denunciar este contrato ante las empresas prestadoras para eximirse de responsabilidad solidaria (Art. 15, Ley 820 de 2003).</p>
+            <p><strong>QUINTA - ESTADO DEL INMUEBLE Y REPARACIONES:</strong> EL ARRENDATARIO declara recibir el inmueble en el estado descrito en el Acta de Entrega e Inventario anexa, obligándose a restituirlo en las mismas condiciones, salvo el deterioro natural por el uso legítimo. Las reparaciones locativas serán asumidas por EL ARRENDATARIO; las reparaciones necesarias o estructurales correrán por cuenta de EL ARRENDADOR (Art. 8, Ley 820 de 2003 y Art. 1985 C.C.). Ninguna mejora podrá realizarse sin permiso escrito previo de EL ARRENDADOR.</p>
+            <p><strong>SEXTA - CLÁUSULA PENAL Y MÉRITO EJECUTIVO:</strong> El incumplimiento de cualquiera de las obligaciones pactadas constituirá en mora a la parte incumplida y la obligará a pagar a la parte cumplida, a título de pena, una suma equivalente a <strong>dos (2) cánones mensuales vigentes</strong>, sin extinguir la obligación principal ni impedir el cobro de perjuicios adicionales (Art. 1594 C.C.). Este documento presta mérito ejecutivo para exigir judicialmente el pago de cánones, servicios públicos, cláusula penal y la restitución del inmueble, sin necesidad de requerimiento judicial o privado previo, al cual renuncian las partes (Art. 14, Ley 820 de 2003 y Art. 422 C.G.P.).</p>
+            <p><strong>SÉPTIMA - NOTIFICACIONES Y ENTREGA DE COPIA:</strong> Para todos los efectos legales y judiciales, las partes autorizan recibir notificaciones en las siguientes direcciones físicas y electrónicas:<br />
+            • <strong>EL ARRENDADOR:</strong> Dirección {duenoDir || "[DIRECCIÓN]"} · Correo: {duenoEmail || "[EMAIL]"}<br />
+            • <strong>EL ARRENDATARIO:</strong> Dirección {dirExacta} · Correo: {clienteEmail || "[EMAIL]"}<br />
+            EL ARRENDADOR entregará una copia original firmada de este contrato a EL ARRENDATARIO dentro de los diez (10) días siguientes a su firma (Art. 8, Ley 820 de 2003).</p>
+            <p>Para constancia se firma en <strong>{item.municipio}, Casanare</strong>, a los <strong>{diaNum}</strong> días del mes de <strong>{mesNom}</strong> de <strong>{anioNum}</strong>, en dos (2) ejemplares del mismo tenor.</p>
+
+            <div className="space-y-8 pt-6 text-[11px]">
+              <div className="firma-v max-w-xs">
+                <div className="firma-digital-slot h-16">
+                  <canvas ref={sigRef} width={280} height={70} onMouseDown={iniF} onMouseMove={movF} onMouseUp={() => setDib(false)} onMouseLeave={() => setDib(false)} onTouchStart={iniF} onTouchMove={movF} onTouchEnd={() => setDib(false)} className="no-pdf w-full h-16 border border-dashed border-slate-300 rounded-lg bg-slate-50/40 touch-none cursor-crosshair" />
+                </div>
+                <button type="button" onClick={() => sigRef.current.getContext("2d").clearRect(0, 0, 280, 70)} className="no-pdf text-[10px] text-slate-400 hover:text-red-500 underline mb-1">Borrar firma digital</button>
+                <div className="linea border-t border-slate-500 pt-1.5"><strong>{nomD}</strong><br />C.C. {ccD}<br />EL ARRENDADOR · Huella</div>
+              </div>
+              <div className="firma-v max-w-xs pt-10">
+                <div className="linea border-t border-slate-500 pt-1.5"><strong>{nomC}</strong><br />C.C. {ccC}<br />EL ARRENDATARIO · Huella</div>
+              </div>
+              {tieneCod && (
+                <div className="firma-v max-w-xs pt-10">
+                  <div className="linea border-t border-slate-500 pt-1.5"><strong>{nomCod}</strong><br />C.C. {ccCod}<br />DEUDOR SOLIDARIO / CODEUDOR · Huella</div>
+                </div>
+              )}
+            </div>
+            <div className="pie text-right text-[10px] font-sans text-slate-400 pt-4">Formato generado en ArriendoYVendo.com</div>
+          </>
+        ) : (
+          <>
+            <div className="sub text-center border-b border-slate-400 pb-3 space-y-1">
+              <h2 className="text-base font-bold uppercase tracking-wide">CONTRATO DE PROMESA DE COMPRAVENTA DE INMUEBLE</h2>
+              <p className="text-[11px] font-semibold">Artículo 1611 Código Civil y Ley 1579 de 2012 · República de Colombia</p>
+            </div>
+            <p>Entre <strong>{nomD}</strong>, mayor de edad, identificado(a) con C.C. No. <strong>{ccD}</strong>, quien se denominará <strong>EL PROMETIENTE VENDEDOR</strong>, y <strong>{nomC}</strong>, mayor de edad, identificado(a) con C.C. No. <strong>{ccC}</strong>, quien se denominará <strong>EL PROMETIENTE COMPRADOR</strong>, celebramos el presente contrato regido por las siguientes cláusulas:</p>
+            <p><strong>PRIMERA - OBJETO:</strong> EL PROMETIENTE VENDEDOR se obliga a transferir a título de venta real y efectiva a favor de EL PROMETIENTE COMPRADOR el derecho de dominio y posesión plena sobre <strong>{detalleInmueble}</strong>.</p>
+            <p><strong>SEGUNDA - TRADICIÓN Y SANEAMIENTO:</strong> EL PROMETIENTE VENDEDOR garantiza que el inmueble es de su exclusiva propiedad, lo posee de manera quieta, pública y pacífica, y se obliga a entregarlo libre de hipotecas, embargos, demandas civiles y a paz y salvo por impuesto predial, valorización y servicios públicos a la fecha de entrega.</p>
+            <p><strong>TERCERA - PRECIO Y FORMA DE PAGO:</strong> El precio total de la compraventa se acuerda en <strong>{fmtPesos(item.precio)}</strong>, pagaderos mediante <strong>{medioPago || "Transferencia bancaria"}</strong> según lo pactado entre las partes al otorgar la escritura pública.</p>
+            <p><strong>CUARTA - ENTREGA Y ESCRITURA PÚBLICA:</strong> La entrega material se hará el <strong>{fecha || "[FECHA DE ENTREGA]"}</strong> y la escritura pública se otorgará el <strong>{fechaEscritura || fecha || "[FECHA ESCRITURA]"}</strong> en la Notaría Única de <strong>{item.municipio}, Casanare</strong>.</p>
+            <p><strong>QUINTA - GASTOS NOTARIALES Y CLÁUSULA PENAL:</strong> Los gastos notariales se asumirán por partes iguales; la retención en la fuente será de cargo de EL PROMETIENTE VENDEDOR y beneficencia y registro de cargo de EL PROMETIENTE COMPRADOR. En caso de incumplimiento, la parte incumplida pagará una pena equivalente al <strong>diez por ciento (10%)</strong> del valor del negocio (Art. 1592 C.C. y Art. 422 C.G.P.).</p>
+            <p>Para constancia se firma en <strong>{item.municipio}, Casanare</strong>, a los <strong>{diaNum}</strong> días del mes de <strong>{mesNom}</strong> de <strong>{anioNum}</strong>, en dos (2) ejemplares del mismo tenor.</p>
+
+            <div className="space-y-8 pt-6 text-[11px]">
+              <div className="firma-v max-w-xs">
+                <div className="firma-digital-slot h-16">
+                  <canvas ref={sigRef} width={280} height={70} onMouseDown={iniF} onMouseMove={movF} onMouseUp={() => setDib(false)} onMouseLeave={() => setDib(false)} onTouchStart={iniF} onTouchMove={movF} onTouchEnd={() => setDib(false)} className="no-pdf w-full h-16 border border-dashed border-slate-300 rounded-lg bg-slate-50/40 touch-none cursor-crosshair" />
+                </div>
+                <button type="button" onClick={() => sigRef.current.getContext("2d").clearRect(0, 0, 280, 70)} className="no-pdf text-[10px] text-slate-400 hover:text-red-500 underline mb-1">Borrar firma digital</button>
+                <div className="linea border-t border-slate-500 pt-1.5"><strong>{nomD}</strong><br />C.C. {ccD}<br />EL PROMETIENTE VENDEDOR · Huella</div>
+              </div>
+              <div className="firma-v max-w-xs pt-10">
+                <div className="linea border-t border-slate-500 pt-1.5"><strong>{nomC}</strong><br />C.C. {ccC}<br />EL PROMETIENTE COMPRADOR · Huella</div>
+              </div>
+            </div>
+            <div className="pie text-right text-[10px] font-sans text-slate-400 pt-4">Formato generado en ArriendoYVendo.com</div>
+          </>
+        )}
       </div>
-      <p>Entre los suscritos a saber: <strong>{nomD}</strong>, mayor de edad, identificado(a) con Cédula de Ciudadanía No. <strong>{ccD}</strong>, quien en adelante se denominará <strong>EL PROMETIENTE VENDEDOR</strong>, y <strong>{nomC}</strong>, mayor de edad, identificado(a) con Cédula de Ciudadanía No. <strong>{ccC}</strong>, quien en adelante se denominará <strong>EL PROMETIENTE COMPRADOR</strong>, hemos celebrado el presente Contrato de Promesa de Compraventa regido por las siguientes cláusulas:</p>
-      <p><strong>PRIMERA - OBJETO:</strong> EL PROMETIENTE VENDEDOR se obliga a transferir a título de venta real y efectiva a favor de EL PROMETIENTE COMPRADOR, y este se obliga a adquirir a igual título, el derecho de dominio y posesión plena sobre {detalleInmueble} {matricula ? `Identificado con Folio de Matrícula Inmobiliaria No. ${matricula}.` : ""}</p>
-      <p><strong>SEGUNDA - TRADICIÓN Y SANEAMIENTO:</strong> EL PROMETIENTE VENDEDOR garantiza que el inmueble prometido en venta es de su exclusiva propiedad, lo posee de manera quieta, pública y pacífica, y se obliga a entregarlo libre de hipotecas, embargos, censos, anticresis, demandas civiles, condiciones resolutorias y a paz y salvo por concepto de impuesto predial, valorización y servicios públicos a la fecha de entrega.</p>
-      <p><strong>TERCERA - PRECIO Y FORMA DE PAGO:</strong> El precio total de la compraventa se acuerda en la suma de <strong>{fmtPesos(item.precio)}</strong>, que EL PROMETIENTE COMPRADOR pagará a EL PROMETIENTE VENDEDOR en la forma y fechas pactadas de común acuerdo entre las partes al momento de suscribir la escritura pública.</p>
-      <p><strong>CUARTA - ENTREGA MATERIAL:</strong> La entrega real y material del inmueble se efectuará el día <strong>{fecha || "[FECHA DE ENTREGA]"}</strong>, dejando constancia escrita de su inventario y estado físico.</p>
-      <p><strong>QUINTA - OTORGAMIENTO DE ESCRITURA PÚBLICA:</strong> La escritura pública que perfeccione este contrato será otorgada el día <strong>{fechaEscritura || fecha || "[FECHA ESCRITURA]"}</strong> en la Notaría Única del Círculo de <strong>{item.municipio}, Casanare</strong> (o la acordada por las partes).</p>
-      <p><strong>SEXTA - GASTOS NOTARIALES Y DE REGISTRO:</strong> Los gastos notariales que ocasione el otorgamiento de la escritura pública serán asumidos por partes iguales entre comprador y vendedor; la retención en la fuente será de cargo exclusivo de EL PROMETIENTE VENDEDOR, y los derechos de beneficencia y registro en la Oficina de Instrumentos Públicos correrán por cuenta de EL PROMETIENTE COMPRADOR.</p>
-      <p><strong>SÉPTIMA - ARRAS Y CLÁUSULA PENAL:</strong> En caso de incumplimiento injustificado de cualquiera de las partes, la parte incumplida pagará a la cumplida a título de pena pecuniaria una suma equivalente al <strong>diez por ciento (10%)</strong> del valor total del negocio, prestando este documento mérito ejecutivo (Art. 1592 C.C. y Art. 422 C.G.P.).</p>
-      <p><strong>OCTAVA - MÉRITO EJECUTIVO:</strong> La presente promesa de compraventa presta mérito ejecutivo para exigir el cumplimiento de las obligaciones dinerarias o la suscripción de la escritura pública respectiva.</p>
-      <p><strong>NOVENA - TRATO DIRECTO:</strong> Celebrado de manera libre y directa en <strong>{item.municipio}, Casanare</strong>, dejando constancia de que ArriendoYVendo.com actúa únicamente como medio tecnológico de contacto sin intermediación inmobiliaria. Se firma para constancia:</p>
-      <div className="grid grid-cols-2 gap-8 pt-10 text-center text-[11px]">
-        <div className="border-t border-slate-500 pt-2">
-          <strong>{nomD}</strong><br />C.C. {ccD}<br />EL PROMETIENTE VENDEDOR · Huella
-        </div>
-        <div className="border-t border-slate-500 pt-2">
-          <strong>{nomC}</strong><br />C.C. {ccC}<br />EL PROMETIENTE COMPRADOR · Huella
-        </div>
-      </div>
+
+      <button type="button" onClick={descargarContratoPDF} className="w-full bg-[#059669] hover:bg-[#047857] text-white font-extrabold py-3.5 rounded-xl text-xs shadow-sm">
+        📥 Descargar Contrato PDF (Listo para Notaría)
+      </button>
     </div>
   );
 }
