@@ -75,7 +75,7 @@ export function DocumentoLegal({ item, dir, dueno, duenoCC, cliente, clienteCC, 
   );
 }
 
- export function ReciboContable({ numRecibo, mes, valor, medio, pagador, pagadorCC, receptor, receptorCC, inmuebleTxt, fechaPago, waDestino, setWaDestino }) {
+  export function ReciboContable({ numRecibo, mes, valor, medio, pagador, pagadorCC, receptor, receptorCC, inmuebleTxt, fechaPago }) {
   const canvasRef = useRef(null);
   const [dibujando, setDibujando] = useState(false);
   const fechaHoy = fechaPago || new Date().toLocaleDateString("es-CO");
@@ -105,73 +105,49 @@ export function DocumentoLegal({ item, dir, dueno, duenoCC, cliente, clienteCC, 
     c.getContext("2d").clearRect(0, 0, c.width, c.height);
   };
 
-  const enviarComprobanteLimpio = () => {
-    const out = document.createElement("canvas");
-    out.width = 960; out.height = 600;
-    const ctx = out.getContext("2d");
-    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, 960, 600);
-    ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 3; ctx.strokeRect(20, 20, 920, 560);
-
-    ctx.fillStyle = "#0F172A"; ctx.font = "bold 24px sans-serif";
-    ctx.fillText("COMPROBANTE DE PAGO DE ARRIENDO", 52, 72);
-    ctx.fillStyle = "#64748b"; ctx.font = "16px sans-serif";
-    ctx.fillText("Soporte Contable · ArriendoYVendo.com", 52, 98);
-
-    ctx.fillStyle = "#047857"; ctx.font = "bold 20px sans-serif"; ctx.textAlign = "right";
-    ctx.fillText(`RECIBO N° ${numRecibo}`, 908, 72);
-    ctx.fillStyle = "#64748b"; ctx.font = "16px sans-serif";
-    ctx.fillText(`Fecha: ${fechaHoy}`, 908, 98);
-    ctx.textAlign = "left";
-
-    ctx.fillStyle = "#f8fafc"; ctx.fillRect(52, 125, 856, 74);
-    ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 2; ctx.strokeRect(52, 125, 856, 74);
-    ctx.fillStyle = "#475569"; ctx.font = "bold 18px sans-serif";
-    ctx.fillText("VALOR RECIBIDO:", 76, 169);
-    ctx.fillStyle = "#047857"; ctx.font = "bold 30px sans-serif"; ctx.textAlign = "right";
-    ctx.fillText(fmtPesos(valor), 884, 172);
-    ctx.textAlign = "left";
-
-    ctx.fillStyle = "#0F172A"; ctx.font = "18px sans-serif";
-    ctx.fillText(`Recibí de (Arrendatario): ${(pagador || "[NOMBRE]").toUpperCase()} · C.C. ${fmtCC(pagadorCC) || "[CÉDULA]"}`, 52, 245);
-    ctx.fillText(`A favor de (Arrendador): ${(receptor || "[NOMBRE]").toUpperCase()} · C.C. ${fmtCC(receptorCC) || "[CÉDULA]"}`, 52, 285);
-    ctx.fillText(`Concepto: Canon de arrendamiento mes de ${mes || "[MES]"} · ${inmuebleTxt || "[INMUEBLE]"}`, 52, 325);
-    ctx.fillText(`Medio de pago: ${medio}`, 52, 365);
-
-    if (canvasRef.current) ctx.drawImage(canvasRef.current, 110, 395, 290, 95);
-
-    ctx.strokeStyle = "#64748b"; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(85, 495); ctx.lineTo(425, 495); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(535, 495); ctx.lineTo(875, 495); ctx.stroke();
-
-    ctx.textAlign = "center"; ctx.fillStyle = "#0F172A"; ctx.font = "bold 17px sans-serif";
-    ctx.fillText((receptor || "FIRMA QUIEN RECIBE").toUpperCase(), 255, 522);
-    ctx.fillText((pagador || "FIRMA QUIEN PAGA").toUpperCase(), 705, 522);
-    ctx.fillStyle = "#475569"; ctx.font = "15px sans-serif";
-    ctx.fillText(`C.C. ${fmtCC(receptorCC)}`, 255, 545);
-    ctx.fillText(`C.C. ${fmtCC(pagadorCC)}`, 705, 545);
-
-    out.toBlob(async (blob) => {
-      if (!blob) return;
-      const file = new File([blob], `Recibo_${numRecibo}.png`, { type: "image/png" });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        navigator.share({ files: [file] }).catch(() => {});
-      } else {
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = `Recibo_${numRecibo}.png`;
-        a.click();
-        const clean = String(waDestino || "").replace(/\D/g, "").replace(/^57/, "");
-        if (clean) {
-          const host = ["api", "whatsapp", "com"].join(".");
-          window.open(`https://${host}/send?phone=57${clean}`, "_blank");
-        }
-      }
-    }, "image/png");
+  const descargarReciboPDF = () => {
+    const firmaImg = canvasRef.current ? canvasRef.current.toDataURL("image/png") : "";
+    const w = window.open("", "_blank", "width=820,height=650");
+    if (!w) return alert("Permite las ventanas emergentes en tu navegador para descargar el PDF.");
+    w.document.write(`<!DOCTYPE html><html><head><title>Recibo_${numRecibo}</title>
+      <style>
+        @page { size: auto; margin: 0; }
+        body { margin: 0; padding: 36px; font-family: Arial, sans-serif; color: #0f172a; background: #fff; }
+        .box { border: 2px solid #cbd5e1; border-radius: 14px; padding: 28px; max-width: 720px; margin: 0 auto; }
+        .top { display: flex; justify-content: space-between; border-bottom: 1px solid #cbd5e1; padding-bottom: 12px; margin-bottom: 16px; }
+        .val { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        p { font-size: 13px; margin: 8px 0; line-height: 1.5; }
+        .firmas { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 28px; text-align: center; font-size: 12px; }
+        .linea { border-top: 1px solid #64748b; padding-top: 6px; }
+      </style></head><body>
+      <div class="box">
+        <div class="top">
+          <div><strong style="font-size:16px;">COMPROBANTE DE PAGO DE ARRIENDO</strong><br><span style="font-size:11px;color:#64748b;">Soporte Contable · ArriendoYVendo.com</span></div>
+          <div style="text-align:right;"><strong style="color:#047857;font-size:13px;">RECIBO N° ${numRecibo}</strong><br><span style="font-size:11px;color:#64748b;">Fecha: ${fechaHoy}</span></div>
+        </div>
+        <div class="val"><span style="font-weight:bold;color:#475569;font-size:12px;">VALOR RECIBIDO:</span><strong style="color:#047857;font-size:20px;">${fmtPesos(valor)}</strong></div>
+        <p><strong>Recibí de (Arrendatario):</strong> ${(pagador || "[NOMBRE ARRENDATARIO]").toUpperCase()} · C.C. ${fmtCC(pagadorCC) || "[CÉDULA]"}</p>
+        <p><strong>A favor de (Arrendador):</strong> ${(receptor || "[NOMBRE ARRENDADOR]").toUpperCase()} · C.C. ${fmtCC(receptorCC) || "[CÉDULA]"}</p>
+        <p><strong>Por concepto de:</strong> Canon de arrendamiento correspondiente al mes de <strong>${mes || "[MES PAGADO]"}</strong> sobre el inmueble ubicado en <strong>${inmuebleTxt || "[DIRECCIÓN / INMUEBLE]"}</strong>.</p>
+        <p><strong>Medio de pago:</strong> ${medio}</p>
+        <div class="firmas">
+          <div>
+            ${firmaImg ? `<img src="${firmaImg}" style="height:56px;margin:0 auto 2px;display:block;" />` : `<div style="height:56px;"></div>`}
+            <div class="linea"><strong>${(receptor || "FIRMA QUIEN RECIBE").toUpperCase()}</strong><br>C.C. ${fmtCC(receptorCC)}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;justify-content:flex-end;">
+            <div class="linea"><strong>${(pagador || "FIRMA QUIEN PAGA").toUpperCase()}</strong><br>C.C. ${fmtCC(pagadorCC)}</div>
+          </div>
+        </div>
+      </div>
+      <script>window.onload = function(){ window.print(); window.onafterprint = function(){ window.close(); }; };</script>
+    </body></html>`);
+    w.document.close();
   };
 
   return (
     <div className="space-y-3">
-      <div id="area-impresion" className="bg-white text-slate-900 p-6 sm:p-8 rounded-xl border-2 border-slate-300 text-[12px] leading-relaxed space-y-3 font-sans">
+      <div className="bg-white text-slate-900 p-6 sm:p-8 rounded-xl border-2 border-slate-300 text-[12px] leading-relaxed space-y-3 font-sans">
         <div className="flex justify-between items-start border-b border-slate-300 pb-3">
           <div>
             <h2 className="text-base font-black uppercase">COMPROBANTE DE PAGO DE ARRIENDO</h2>
@@ -192,22 +168,20 @@ export function DocumentoLegal({ item, dir, dueno, duenoCC, cliente, clienteCC, 
         <p><strong>Medio de pago:</strong> {medio}</p>
         <div className="grid grid-cols-2 gap-8 pt-3 text-center text-[11px]">
           <div>
-            <div className="relative">
-              <canvas
-                ref={canvasRef}
-                width={260}
-                height={75}
-                onMouseDown={iniciar}
-                onMouseMove={mover}
-                onMouseUp={() => setDibujando(false)}
-                onMouseLeave={() => setDibujando(false)}
-                onTouchStart={iniciar}
-                onTouchMove={mover}
-                onTouchEnd={() => setDibujando(false)}
-                className="w-full h-16 border border-dashed border-slate-300 rounded-lg bg-slate-50/40 touch-none cursor-crosshair"
-              />
-              <button type="button" onClick={limpiarFirma} className="mt-1 text-[10px] text-slate-400 hover:text-red-500 underline">Borrar firma</button>
-            </div>
+            <canvas
+              ref={canvasRef}
+              width={260}
+              height={75}
+              onMouseDown={iniciar}
+              onMouseMove={mover}
+              onMouseUp={() => setDibujando(false)}
+              onMouseLeave={() => setDibujando(false)}
+              onTouchStart={iniciar}
+              onTouchMove={mover}
+              onTouchEnd={() => setDibujando(false)}
+              className="w-full h-16 border border-dashed border-slate-300 rounded-lg bg-slate-50/40 touch-none cursor-crosshair"
+            />
+            <button type="button" onClick={limpiarFirma} className="mt-1 text-[10px] text-slate-400 hover:text-red-500 underline">Borrar firma</button>
             <div className="border-t border-slate-400 pt-1 mt-1"><strong>{(receptor || "FIRMA QUIEN RECIBE").toUpperCase()}</strong><br />C.C. {fmtCC(receptorCC)}</div>
           </div>
           <div className="flex flex-col justify-end">
@@ -216,12 +190,11 @@ export function DocumentoLegal({ item, dir, dueno, duenoCC, cliente, clienteCC, 
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-1">
-        <button type="button" onClick={() => window.print()} className="sm:col-span-4 bg-[#0F172A] text-white font-extrabold py-3 rounded-xl">🖨️ Guardar PDF</button>
-        <input type="tel" placeholder="WhatsApp destino (Ej: 320...)" value={waDestino} onChange={(e) => setWaDestino(e.target.value)} className="sm:col-span-4 border rounded-xl px-3 py-2.5" />
-        <button type="button" onClick={enviarComprobanteLimpio} className="sm:col-span-4 bg-[#059669] text-white font-extrabold py-3 rounded-xl">📲 Enviar Comprobante</button>
-      </div>
+      <button type="button" onClick={descargarReciboPDF} className="w-full bg-[#059669] hover:bg-[#047857] text-white font-extrabold py-3.5 rounded-xl text-xs shadow-sm">
+        📥 Descargar Comprobante PDF
+      </button>
     </div>
   );
 }
+
 
