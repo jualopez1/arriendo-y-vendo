@@ -1430,11 +1430,15 @@ export default function Home() {
               </div>
 
                                           {misInmuebles.filter((i) => !i.codigo_reclamo).length > 1 && (
-                <div className="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4 space-y-3 text-xs">
+                                 <div className="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4 space-y-3 text-xs">
                   <span className="block text-[10px] font-extrabold uppercase text-[#059669]">🌐 Tu Landing Page Propia (100% Marca Blanca)</span>
                   <div className="flex items-center bg-white border rounded-xl px-2.5 py-1.5">
-                    <span className="text-slate-400 font-mono text-[11px]">arriendo-y-vendo.vercel.app/</span>
+                    <span className="text-slate-400 font-mono text-[11px]">{typeof window !== "undefined" ? window.location.host : "casanareraiz.com"}/</span>
                     <input value={slugEdit} onChange={(e) => setSlugEdit(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))} className="flex-1 font-mono font-bold text-[#0F172A] outline-none text-[11px]" />
+                  </div>
+                  <div>
+                    <span className="block text-[10px] font-bold text-slate-500 mb-1">Tu especialidad / Biografía corta</span>
+                    <input placeholder="Ej: Especialista en fincas, lotes y arriendos en Yopal y Maní · Trato directo" value={bioEdit} onChange={(e) => setBioEdit(e.target.value)} className="w-full bg-white border rounded-xl px-3 py-2 text-xs" />
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <div>
@@ -1447,14 +1451,14 @@ export default function Home() {
                     </div>
                     <div>
                       <span className="block text-[10px] font-bold text-slate-500 mb-1">Color de marca</span>
-                      <p className="text-[10px] text-slate-600 leading-tight pt-0.5">Se extrae automático de tu logo (o Esmeralda si no subes logo).</p>
+                      <p className="text-[10px] text-slate-600 leading-tight pt-0.5">Se extrae automático de tu logo (o Esmeralda).</p>
                     </div>
                   </div>
                   <label className="block bg-white border border-dashed rounded-xl p-2 text-center cursor-pointer font-bold text-slate-600">
                     📸 {logoFile ? logoFile.name : "Subir Logo (Ajusta colores automáticamente)"}
                     <input type="file" accept="image/*" onChange={(e) => setLogoFile(e.target.files?.[0] || null)} className="hidden" />
                   </label>
-                  <div className="flex gap-2">
+                  <div className="grid grid-cols-2 gap-2">
                     <button
                       type="button"
                       disabled={guardandoMarca}
@@ -1468,22 +1472,63 @@ export default function Home() {
                           const { error } = await supabase.storage.from("fotos-inmuebles").upload(p, logoFile);
                           if (!error) logoUrl = supabase.storage.from("fotos-inmuebles").getPublicUrl(p).data.publicUrl;
                         }
-                        await supabase.from("perfiles").update({ slug: slugEdit, tema: temaEdit, color_acento: colorHex, logo_url: logoUrl }).eq("id", session.user.id);
+                        await supabase.from("perfiles").update({ slug: slugEdit, tema: temaEdit, bio: bioEdit, color_acento: colorHex, logo_url: logoUrl }).eq("id", session.user.id);
                         setGuardandoMarca(false);
                         cargarPerfil(session.user);
                         alert("¡Landing Page guardada con los colores de tu marca!");
                       }}
-                      className="flex-1 bg-[#0F172A] text-white font-bold py-2 rounded-xl"
+                      className="bg-[#0F172A] text-white font-bold py-2.5 rounded-xl"
                     >
                       {guardandoMarca ? "Guardando..." : "Guardar Diseño"}
                     </button>
                     {slugEdit && (
-                      <button type="button" onClick={() => { navigator.clipboard.writeText(window.location.origin + "/" + slugEdit); setCopiadoCat(true); setTimeout(() => setCopiadoCat(false), 2500); }} className="bg-[#059669] text-white font-bold px-3 py-2 rounded-xl">
-                        {copiadoCat ? "¡Copiado!" : "Copiar Link"}
+                      <button type="button" onClick={() => { navigator.clipboard.writeText(window.location.origin + "/" + slugEdit); setCopiadoCat(true); setTimeout(() => setCopiadoCat(false), 2500); }} className="bg-[#059669] text-white font-bold py-2.5 rounded-xl">
+                        {copiadoCat ? "¡Link Copiado!" : "🔗 Copiar Link"}
                       </button>
                     )}
                   </div>
+                  {slugEdit && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const urlCat = window.location.origin + "/" + slugEdit;
+                        const c = document.createElement("canvas");
+                        c.width = 900; c.height = 500;
+                        const ctx = c.getContext("2d");
+                        const acento = perfil?.color_acento || "#059669";
+                        ctx.fillStyle = "#0F172A"; ctx.fillRect(0, 0, 900, 500);
+                        ctx.fillStyle = acento; ctx.fillRect(0, 0, 24, 500);
+                        ctx.fillStyle = "#ffffff"; ctx.font = "bold 38px sans-serif";
+                        ctx.fillText((perfil?.nombre || "Asesor Inmobiliario").toUpperCase(), 64, 120);
+                        ctx.fillStyle = acento; ctx.font = "bold 20px sans-serif";
+                        ctx.fillText("✓ ASESOR VERIFICADO · CASANARERAÍZ", 64, 162);
+                        ctx.fillStyle = "#cbd5e1"; ctx.font = "20px sans-serif";
+                        ctx.fillText((bioEdit || "Arriendos y Ventas en Casanare · Atención Directa").slice(0, 56), 64, 215);
+                        ctx.fillStyle = "#ffffff"; ctx.font = "bold 26px sans-serif";
+                        ctx.fillText(`📲 WhatsApp: ${perfil?.whatsapp || tel || ""}`, 64, 340);
+                        ctx.fillStyle = "#94a3b8"; ctx.font = "18px monospace";
+                        ctx.fillText(urlCat.replace(/^https?:\/\//, ""), 64, 385);
+                        ctx.fillStyle = "#ffffff"; ctx.fillRect(620, 115, 220, 220);
+                        const qrImg = new Image();
+                        qrImg.crossOrigin = "anonymous";
+                        qrImg.onload = () => {
+                          ctx.drawImage(qrImg, 630, 125, 200, 200);
+                          ctx.fillStyle = "#94a3b8"; ctx.font = "bold 14px sans-serif"; ctx.textAlign = "center";
+                          ctx.fillText("ESCANEA MI PORTAFOLIO", 730, 362);
+                          const a = document.createElement("a");
+                          a.href = c.toDataURL("image/png");
+                          a.download = `Tarjeta_QR_${slugEdit}.png`;
+                          a.click();
+                        };
+                        qrImg.src = `https://qrserver.com{encodeURIComponent(urlCat)}`;
+                      }}
+                      className="w-full bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold py-2.5 rounded-xl flex items-center justify-center gap-1.5"
+                    >
+                      🪪 Descargar Tarjeta Digital con Código QR
+                    </button>
+                  )}
                 </div>
+
               )}
 
 
