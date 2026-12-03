@@ -58,8 +58,7 @@ const fmtPesos = (n) => "$" + Number(n || 0).toLocaleString("es-CO") + " COP";
         h2 { font-size: 13.5pt; text-align: center; text-transform: uppercase; margin: 0 0 4px; }
         .sub { font-size: 10pt; text-align: center; font-weight: bold; border-bottom: 1px solid #64748b; padding-bottom: 8px; margin-bottom: 14px; }
         p { margin: 0 0 9px; text-align: justify; }
-        .firma-v { margin-top: 75px; max-width: 340px; font-size: 11pt; }
-
+                 .firma-v { margin-top: 75px; max-width: 340px; font-size: 11pt; }
         .linea { border-top: 1px solid #334155; padding-top: 5px; }
         .pie { margin-top: 28px; text-align: right; font-family: Arial, sans-serif; font-size: 8pt; color: #94a3b8; }
       </style></head><body>${clon.innerHTML}
@@ -67,6 +66,13 @@ const fmtPesos = (n) => "$" + Number(n || 0).toLocaleString("es-CO") + " COP";
     </body></html>`);
     w.document.close();
   };
+
+  const clausulaServicios = item.servicios === "Incluidos en precio"
+    ? "Las partes acuerdan que los servicios públicos básicos domiciliarios (agua, energía y gas) se encuentran incluidos dentro del canon mensual de arrendamiento; cualquier servicio adicional contratado por EL ARRENDATARIO (como internet, televisión o telefonía) correrá por su cuenta exclusiva."
+    : item.servicios === "Agua y Luz incluidos"
+    ? "Las partes acuerdan que los servicios de agua y energía eléctrica se encuentran incluidos en el canon mensual; los demás servicios (gas domiciliario, internet o adicionales) correrán por cuenta exclusiva de EL ARRENDATARIO, quien deberá pagarlos puntualmente."
+    : "Todos los servicios públicos domiciliarios correrán por cuenta exclusiva de EL ARRENDATARIO, quien deberá pagarlos puntualmente y entregar los recibos cancelados cuando EL ARRENDADOR los solicite. EL ARRENDADOR queda facultado para denunciar este contrato ante las empresas prestadoras para eximirse de responsabilidad solidaria (Art. 15, Ley 820 de 2003).";
+
   return (
     <div className="space-y-3">
       <div id="area-contrato-limpio" className="bg-white text-slate-900 p-6 sm:p-10 rounded-xl border border-slate-300 text-[12px] leading-relaxed space-y-3 font-serif">
@@ -77,10 +83,10 @@ const fmtPesos = (n) => "$" + Number(n || 0).toLocaleString("es-CO") + " COP";
               <p className="text-[11px] font-semibold">Ley 820 de 2003 · República de Colombia</p>
             </div>
             <p>Entre <strong>{nomD}</strong>, mayor de edad, identificado(a) con C.C. No. <strong>{ccD}</strong>, quien se denominará <strong>EL ARRENDADOR</strong>, y <strong>{nomC}</strong>, mayor de edad, identificado(a) con C.C. No. <strong>{ccC}</strong>, quien se denominará <strong>EL ARRENDATARIO</strong>{tieneCod ? <> (junto con <strong>{nomCod}</strong>, identificado(a) con C.C. No. <strong>{ccCod}</strong> en calidad de <strong>DEUDOR SOLIDARIO</strong>)</> : ""}, celebramos el presente contrato regido por las siguientes cláusulas:</p>
-            <p><strong>PRIMERA - OBJETO Y DESTINACIÓN:</strong> EL ARRENDADOR entrega a título de arrendamiento a EL ARRENDATARIO el inmueble ubicado en <strong>{dirExacta}, {item.barrio}, {item.municipio} (Casanare)</strong>, que consta de: <strong>{detalleInmueble}</strong>. El inmueble se destinará exclusivamente para vivienda urbana familiar. Queda prohibido darle uso comercial, subarrendar total o parcialmente, ceder este contrato sin autorización escrita de EL ARRENDADOR, o utilizarlo para almacenar, fabricar o comercializar sustancias ilícitas, estupefacientes o realizar cualquier actividad contraria a la ley, lo cual facultará a EL ARRENDADOR para dar por terminado el contrato de inmediato y exigir la restitución del inmueble (Art. 22, num. 4, Ley 820 de 2003).</p>
+            <p><strong>PRIMERA - OBJETO Y DESTINACIÓN:</strong> EL ARRENDADOR entrega a título de arrendamiento a EL ARRENDATARIO el <strong>{detalleInmueble}</strong>. El inmueble se destinará exclusivamente para vivienda urbana familiar. Queda prohibido darle uso comercial, subarrendar total o parcialmente, ceder este contrato sin autorización escrita de EL ARRENDADOR, o utilizarlo para almacenar, fabricar o comercializar sustancias ilícitas, estupefacientes o realizar cualquier actividad contraria a la ley, lo cual facultará a EL ARRENDADOR para dar por terminado el contrato de inmediato y exigir la restitución del inmueble (Art. 22, num. 4, Ley 820 de 2003).</p>
             <p><strong>SEGUNDA - TÉRMINO Y PRÓRROGAS:</strong> La duración inicial será de <strong>{item.termino_contrato || "12 meses"}</strong> contados a partir del <strong>{fecha || "[FECHA DE INICIO]"}</strong>. Vencido este plazo, se prorrogará automáticamente por períodos iguales, salvo que alguna de las partes manifieste por escrito su intención de terminarlo con una antelación no inferior a tres (3) meses al vencimiento, cumpliendo las causales e indemnizaciones de ley (Arts. 6, 22, 23 y 24, Ley 820 de 2003).</p>
-            <p><strong>TERCERA - CANON Y REAJUSTE:</strong> El canon mensual de arrendamiento es de <strong>{fmtPesos(item.precio)}</strong>, pagaderos anticipadamente dentro de los primeros cinco (5) días calendario de cada mes mediante <strong>{medioPago || "Efectivo / Transferencia"}</strong>. Cada doce (12) meses de ejecución del contrato, el canon se reajustará en un porcentaje máximo igual al cien por ciento (100%) del Índice de Precios al Consumidor (IPC) certificado por el DANE para el año calendario inmediatamente anterior (Art. 20, Ley 820 de 2003).</p>
-            <p><strong>CUARTA - SERVICIOS PÚBLICOS:</strong> Respecto a los servicios públicos domiciliarios, las partes acuerdan la modalidad: <strong>{item.servicios || "A cargo exclusivo de EL ARRENDATARIO"}</strong>. En los servicios que corran por cuenta de EL ARRENDATARIO, este deberá pagarlos puntualmente y entregar los recibos cancelados cuando EL ARRENDADOR los solicite. EL ARRENDADOR queda facultado para denunciar este contrato ante las empresas prestadoras para eximirse de responsabilidad solidaria (Art. 15, Ley 820 de 2003).</p>
+            <p><strong>TERCERA - CANON Y REAJUSTE:</strong> El canon mensual de arrendamiento es de <strong>{fmtPesos(item.precio)}</strong>, pagaderos anticipadamente dentro de los primeros cinco (5) días calendario de cada mes mediante <strong>{(medioPago || "Efectivo / Transferencia").trim()}</strong>. Cada doce (12) meses de ejecución del contrato, el canon se reajustará en un porcentaje máximo igual al cien por ciento (100%) del Índice de Precios al Consumidor (IPC) certificado por el DANE para el año calendario inmediatamente anterior (Art. 20, Ley 820 de 2003).</p>
+            <p><strong>CUARTA - SERVICIOS PÚBLICOS:</strong> {clausulaServicios}</p>
             <p><strong>QUINTA - ESTADO DEL INMUEBLE Y REPARACIONES:</strong> EL ARRENDATARIO declara recibir el inmueble en el estado descrito en el Acta de Entrega e Inventario anexa, obligándose a restituirlo en las mismas condiciones, salvo el deterioro natural por el uso legítimo. Las reparaciones locativas serán asumidas por EL ARRENDATARIO; las reparaciones necesarias o estructurales correrán por cuenta de EL ARRENDADOR (Art. 8, Ley 820 de 2003 y Art. 1985 C.C.). Ninguna mejora podrá realizarse sin permiso escrito previo de EL ARRENDADOR.</p>
             <p><strong>SEXTA - CLÁUSULA PENAL Y MÉRITO EJECUTIVO:</strong> El incumplimiento de cualquiera de las obligaciones pactadas constituirá en mora a la parte incumplida y la obligará a pagar a la parte cumplida, a título de pena, una suma equivalente a <strong>dos (2) cánones mensuales vigentes</strong>, sin extinguir la obligación principal ni impedir el cobro de perjuicios adicionales (Art. 1594 C.C.). Este documento presta mérito ejecutivo para exigir judicialmente el pago de cánones, servicios públicos, cláusula penal y la restitución del inmueble, sin necesidad de requerimiento judicial o privado previo, al cual renuncian las partes (Art. 14, Ley 820 de 2003 y Art. 422 C.G.P.).</p>
             <p><strong>SÉPTIMA - NOTIFICACIONES Y ENTREGA DE COPIA:</strong> Para todos los efectos legales y judiciales, las partes autorizan recibir notificaciones en las siguientes direcciones físicas y electrónicas:<br />
@@ -89,7 +95,7 @@ const fmtPesos = (n) => "$" + Number(n || 0).toLocaleString("es-CO") + " COP";
             EL ARRENDADOR entregará una copia original firmada de este contrato a EL ARRENDATARIO dentro de los diez (10) días siguientes a su firma (Art. 8, Ley 820 de 2003).</p>
             <p>Para constancia se firma en <strong>{item.municipio}, Casanare</strong>, a los <strong>{diaNum}</strong> días del mes de <strong>{mesNom}</strong> de <strong>{anioNum}</strong>, en dos (2) ejemplares del mismo tenor.</p>
 
-            <div className="space-y-8 pt-6 text-[11px]">
+            <div className="space-y-12 pt-8 text-[11px]">
               <div className="firma-v max-w-xs">
                 <div className="firma-digital-slot h-16">
                   <canvas ref={sigRef} width={280} height={70} onMouseDown={iniF} onMouseMove={movF} onMouseUp={() => setDib(false)} onMouseLeave={() => setDib(false)} onTouchStart={iniF} onTouchMove={movF} onTouchEnd={() => setDib(false)} className="no-pdf w-full h-16 border border-dashed border-slate-300 rounded-lg bg-slate-50/40 touch-none cursor-crosshair" />
@@ -97,17 +103,18 @@ const fmtPesos = (n) => "$" + Number(n || 0).toLocaleString("es-CO") + " COP";
                 <button type="button" onClick={() => sigRef.current.getContext("2d").clearRect(0, 0, 280, 70)} className="no-pdf text-[10px] text-slate-400 hover:text-red-500 underline mb-1">Borrar firma digital</button>
                 <div className="linea border-t border-slate-500 pt-1.5"><strong>{nomD}</strong><br />C.C. {ccD}<br />EL ARRENDADOR · Huella</div>
               </div>
-              <div className="firma-v max-w-xs pt-10">
+              <div className="firma-v max-w-xs pt-14">
                 <div className="linea border-t border-slate-500 pt-1.5"><strong>{nomC}</strong><br />C.C. {ccC}<br />EL ARRENDATARIO · Huella</div>
               </div>
               {tieneCod && (
-                <div className="firma-v max-w-xs pt-10">
+                <div className="firma-v max-w-xs pt-14">
                   <div className="linea border-t border-slate-500 pt-1.5"><strong>{nomCod}</strong><br />C.C. {ccCod}<br />DEUDOR SOLIDARIO / CODEUDOR · Huella</div>
                 </div>
               )}
             </div>
             <div className="pie text-right text-[10px] font-sans text-slate-400 pt-4">Formato generado en ArriendoYVendo.com</div>
           </>
+
         ) : (
           <>
             <div className="sub text-center border-b border-slate-400 pb-3 space-y-1">
