@@ -563,7 +563,8 @@ export default function Home() {
                         <button onClick={(e) => compartirItem(item, e)} title="Compartir en redes" className="w-8 h-8 rounded-full bg-white/95 flex items-center justify-center shadow hover:bg-emerald-50">
                           <Share2 className="w-4 h-4 text-[#059669]" />
                         </button>
-                        <button onClick={(e) => { e.stopPropagation(); setFavoritos(favoritos.includes(item.id) ? favoritos.filter((f) => f !== item.id) : [...favoritos, item.id]); }} className="w-8 h-8 rounded-full bg-white/95 flex items-center justify-center shadow">
+                         <button onClick={(e) => { e.stopPropagation(); toggleFav(item.id); }} className="w-8 h-8 rounded-full bg-white/95 flex items-center justify-center shadow">
+
                           <Heart className={"w-4 h-4 " + (favoritos.includes(item.id) ? "fill-red-500 text-red-500" : "text-slate-600")} />
                         </button>
                       </div>
