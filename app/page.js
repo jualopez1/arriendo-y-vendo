@@ -420,14 +420,15 @@ export default function Home() {
       )}
 
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
-        <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-          <button onClick={() => setTab("explorar")} className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#059669] text-white flex items-center justify-center font-extrabold shadow-sm">AV</div>
-            <div className="text-left">
-              <span className="font-extrabold text-lg tracking-tight">Arriendo<span className="text-[#059669]">y</span>Vendo</span>
-              <span className="block text-[10px] font-semibold text-slate-400 -mt-1">Casanare sin intermediarios</span>
+                <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+          <button onClick={() => setTab("explorar")} className="flex items-center gap-2.5 text-left">
+            <img src="/icon.png" alt="CasanareRaíz" className="w-9 h-9 rounded-xl object-cover shadow-sm" />
+            <div>
+              <span className="font-extrabold text-base tracking-tight block leading-none text-[#0F172A]">CasanareRaíz</span>
+              <span className="text-[11px] font-medium text-slate-500">Casanare sin intermediarios</span>
             </div>
           </button>
+
           <nav className="hidden md:flex items-center gap-2">
             <button onClick={() => setTab("explorar")} className={"px-3.5 py-2 rounded-xl text-sm font-bold " + (tab === "explorar" ? "bg-emerald-50 text-[#059669]" : "text-slate-600")}>Explorar</button>
             <button onClick={() => setTab("publicar")} className="px-4 py-2 rounded-xl text-sm font-bold bg-[#059669] hover:bg-[#047857] text-white shadow-sm">+ Publicar Gratis</button>
