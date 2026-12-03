@@ -696,6 +696,21 @@ export default function Home() {
               <CheckCircle2 className="w-12 h-12 text-[#059669] mx-auto" />
               <h2 className="text-xl font-extrabold">¡Inmueble Publicado!</h2>
               <p className="text-xs text-slate-500">Tu propiedad ya está activa para todo Casanare.</p>
+                            {creado.codigo_reclamo && (
+                <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-2">
+                  <span className="block text-[10px] font-extrabold uppercase text-amber-800">🔑 Código de Reclamo para el Dueño</span>
+                  <p className="text-lg font-black tracking-widest text-[#0F172A]">{creado.codigo_reclamo}</p>
+                  <a
+                    href={waHrefBuild(creado.whatsapp_contacto, `Hola, subí tu inmueble "${creado.titulo}" en ArriendoYVendo.com para ayudarte a ${creado.operacion === "Arriendo" ? "arrendarlo" : "venderlo"} rápido y sin comisiones. Si quieres administrarlo tú mismo y descargar tus contratos gratis, entra a Cuenta en https://arriendo-y-vendo.vercel.app y reclama tu anuncio con el código: *${creado.codigo_reclamo}*`)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5"
+                  >
+                    📲 Enviar Código por WhatsApp al Dueño
+                  </a>
+                </div>
+              )}
+
               <button onClick={(e) => compartirItem(creado, e)} className="w-full bg-[#059669] text-white font-extrabold py-3 rounded-xl text-xs flex items-center justify-center gap-2">
                 <Share2 className="w-4 h-4" /> Compartir en WhatsApp / Facebook
               </button>
