@@ -111,6 +111,22 @@ export default function Home() {
   const [cCodeudor, setCCodeudor] = useState("");
   const [cCodeudorCC, setCCodeudorCC] = useState("");
   const [cFechaEsc, setCFechaEsc] = useState("");
+  const [cDuenoCivil, setCDuenoCivil] = useState("Soltero(a)");
+  const [cClienteCivil, setCClienteCivil] = useState("Soltero(a)");
+  const [cClienteDir, setCClienteDir] = useState("");
+  const [cOficinaReg, setCOficinaReg] = useState("Yopal");
+  const [cCatastral, setCCatastral] = useState("N/A");
+  const [cAreaVenta, setCAreaVenta] = useState("");
+  const [cLinderos, setCLinderos] = useState("");
+  const [cEscAntNum, setCEscAntNum] = useState("");
+  const [cEscAntFecha, setCEscAntFecha] = useState("");
+  const [cEscAntNotaria, setCEscAntNotaria] = useState("");
+  const [cAbonoInicial, setCAbonoInicial] = useState("");
+  const [cMedioSaldo, setCMedioSaldo] = useState("Transferencia bancaria / Cheque de gerencia");
+  const [cHoraEsc, setCHoraEsc] = useState("10:00 A. M.");
+  const [cNotariaEsc, setCNotariaEsc] = useState("");
+  const [cPenalPct, setCPenalPct] = useState("DIEZ POR CIENTO (10%)");
+
 
   const [rMes, setRMes] = useState("Diciembre 2026");
   const [rValor, setRValor] = useState("1250000");
