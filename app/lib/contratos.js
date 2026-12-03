@@ -116,7 +116,7 @@ const fmtPesos = (n) => "$" + Number(n || 0).toLocaleString("es-CO") + " COP";
             <div className="pie text-right text-[10px] font-sans text-slate-400 pt-4">Formato generado en ArriendoYVendo.com</div>
           </>
 
-        ) : (
+       
                            ) : (() => {
           const totalNum = Number(item.precio || 0);
           const abonoNum = Number(abonoInicial || 0);
