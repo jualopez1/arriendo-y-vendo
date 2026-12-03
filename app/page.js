@@ -1507,7 +1507,8 @@ export default function Home() {
                         ctx.fillStyle = "#ffffff"; ctx.font = "bold 26px sans-serif";
                         ctx.fillText(`📲 WhatsApp: ${perfil?.whatsapp || tel || ""}`, 64, 340);
                         ctx.fillStyle = "#94a3b8"; ctx.font = "18px monospace";
-                        ctx.fillText(urlCat.replace(/^https?:\/\//, ""), 64, 385);
+                                                 ctx.fillText((typeof window !== "undefined" ? window.location.host : "casanareraiz.com") + "/" + slugEdit, 64, 385);
+
                         ctx.fillStyle = "#ffffff"; ctx.fillRect(620, 115, 220, 220);
                         const qrImg = new Image();
                         qrImg.crossOrigin = "anonymous";
