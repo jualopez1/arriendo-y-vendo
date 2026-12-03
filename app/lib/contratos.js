@@ -4,7 +4,8 @@ import React, { useRef, useState } from "react";
 const fmtCC = (cc) => String(cc || "").replace(/\D/g, "").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 const fmtPesos = (n) => "$" + Number(n || 0).toLocaleString("es-CO") + " COP";
 
- export function DocumentoLegal({ item, dir, matricula, medioPago, dueno, duenoCC, duenoDir, duenoEmail, cliente, clienteCC, clienteEmail, codeudor, codeudorCC, fecha, fechaEscritura }) {
+ export function DocumentoLegal({ item, dir, matricula, medioPago, dueno, duenoCC, duenoCivil, duenoDir, duenoEmail, cliente, clienteCC, clienteCivil, clienteDir, clienteEmail, codeudor, codeudorCC, fecha, fechaEscritura, horaEsc, notariaEsc, oficinaReg, catastral, areaVenta, linderos, escAntNum, escAntFecha, escAntNotaria, abonoInicial, medioSaldo, penalPct }) {
+
   const sigRef = useRef(null);
   const [dib, setDib] = useState(false);
   if (!item) return null;
@@ -116,34 +117,47 @@ const fmtPesos = (n) => "$" + Number(n || 0).toLocaleString("es-CO") + " COP";
           </>
 
         ) : (
-          <>
-            <div className="sub text-center border-b border-slate-400 pb-3 space-y-1">
-              <h2 className="text-base font-bold uppercase tracking-wide">CONTRATO DE PROMESA DE COMPRAVENTA DE INMUEBLE</h2>
-              <p className="text-[11px] font-semibold">Artículo 1611 Código Civil y Ley 1579 de 2012 · República de Colombia</p>
-            </div>
-            <p>Entre <strong>{nomD}</strong>, mayor de edad, identificado(a) con C.C. No. <strong>{ccD}</strong>, quien se denominará <strong>EL PROMETIENTE VENDEDOR</strong>, y <strong>{nomC}</strong>, mayor de edad, identificado(a) con C.C. No. <strong>{ccC}</strong>, quien se denominará <strong>EL PROMETIENTE COMPRADOR</strong>, celebramos el presente contrato regido por las siguientes cláusulas:</p>
-            <p><strong>PRIMERA - OBJETO:</strong> EL PROMETIENTE VENDEDOR se obliga a transferir a título de venta real y efectiva a favor de EL PROMETIENTE COMPRADOR el derecho de dominio y posesión plena sobre <strong>{detalleInmueble}</strong>.</p>
-            <p><strong>SEGUNDA - TRADICIÓN Y SANEAMIENTO:</strong> EL PROMETIENTE VENDEDOR garantiza que el inmueble es de su exclusiva propiedad, lo posee de manera quieta, pública y pacífica, y se obliga a entregarlo libre de hipotecas, embargos, demandas civiles y a paz y salvo por impuesto predial, valorización y servicios públicos a la fecha de entrega.</p>
-            <p><strong>TERCERA - PRECIO Y FORMA DE PAGO:</strong> El precio total de la compraventa se acuerda en <strong>{fmtPesos(item.precio)}</strong>, pagaderos mediante <strong>{medioPago || "Transferencia bancaria"}</strong> según lo pactado entre las partes al otorgar la escritura pública.</p>
-            <p><strong>CUARTA - ENTREGA Y ESCRITURA PÚBLICA:</strong> La entrega material se hará el <strong>{fecha || "[FECHA DE ENTREGA]"}</strong> y la escritura pública se otorgará el <strong>{fechaEscritura || fecha || "[FECHA ESCRITURA]"}</strong> en la Notaría Única de <strong>{item.municipio}, Casanare</strong>.</p>
-            <p><strong>QUINTA - GASTOS NOTARIALES Y CLÁUSULA PENAL:</strong> Los gastos notariales se asumirán por partes iguales; la retención en la fuente será de cargo de EL PROMETIENTE VENDEDOR y beneficencia y registro de cargo de EL PROMETIENTE COMPRADOR. En caso de incumplimiento, la parte incumplida pagará una pena equivalente al <strong>diez por ciento (10%)</strong> del valor del negocio (Art. 1592 C.C. y Art. 422 C.G.P.).</p>
-            <p>Para constancia se firma en <strong>{item.municipio}, Casanare</strong>, a los <strong>{diaNum}</strong> días del mes de <strong>{mesNom}</strong> de <strong>{anioNum}</strong>, en dos (2) ejemplares del mismo tenor.</p>
+                   ) : (() => {
+          const totalNum = Number(item.precio || 0);
+          const abonoNum = Number(abonoInicial || 0);
+          const saldoNum = Math.max(0, totalNum - abonoNum);
+          const fEsc = fechaEscritura ? new Date(fechaEscritura + "T12:00:00") : new Date();
+          const fEnt = fecha ? new Date(fecha + "T12:00:00").toLocaleDateString("es-CO", { day: "numeric", month: "long", year: "numeric" }) : "[FECHA DE ENTREGA]";
+          const regCiudad = oficinaReg || (item.municipio === "Yopal" || item.municipio === "Aguazul" || item.municipio === "Maní" || item.municipio === "Tauramena" ? "Yopal" : "Paz de Ariporo");
+          const notDef = notariaEsc || (item.municipio === "Yopal" ? "Primera del Círculo de Yopal" : `Única del Círculo de ${item.municipio}, Casanare`);
+          return (
+            <>
+              <div className="sub text-center border-b border-slate-400 pb-3 space-y-1">
+                <h2 className="text-base font-bold uppercase tracking-wide">CONTRATO DE PROMESA DE COMPRAVENTA DE BIEN INMUEBLE</h2>
+                <p className="text-[11px] font-semibold">Artículo 1611 del Código Civil y Ley 1579 de 2012 · República de Colombia</p>
+              </div>
+              <p>Entre <strong>{nomD}</strong>, mayor de edad, identificado(a) con C.C. No. <strong>{ccD}</strong>, de estado civil <strong>{(duenoCivil || "Soltero(a)").toLowerCase()}</strong>, quien en adelante se denominará <strong>EL{" "}PROMETIENTE{" "}VENDEDOR</strong>, y <strong>{nomC}</strong>, mayor de edad, identificado(a) con C.C. No. <strong>{ccC}</strong>, de estado civil <strong>{(clienteCivil || "Soltero(a)").toLowerCase()}</strong>, quien en adelante se denominará <strong>EL{" "}PROMETIENTE{" "}COMPRADOR</strong>, celebramos el presente contrato de promesa de compraventa regido por las siguientes cláusulas:</p>
+              <p><strong>PRIMERA - OBJETO:</strong> EL{" "}PROMETIENTE{" "}VENDEDOR se obliga a vender y transferir a título de compraventa real y efectiva a favor de EL{" "}PROMETIENTE{" "}COMPRADOR, quien a su vez se obliga a comprar, el derecho de dominio y la posesión plena que tiene y ejerce sobre el inmueble tipo <strong>{item.tipo_inmueble}</strong> ubicado en <strong>{dirExacta}, {item.barrio}, {item.municipio}, Casanare</strong>, identificado con Folio de Matrícula Inmobiliaria No. <strong>{matricula || "[NÚMERO DE MATRÍCULA]"}</strong> de la Oficina de Registro de Instrumentos Públicos de <strong>{regCiudad}</strong> y Cédula Catastral No. <strong>{catastral || "N/A"}</strong>, con un área aproximada de <strong>{areaVenta || (item.hectareas ? `${item.hectareas} hectáreas` : "[ÁREA EN M² O HECTÁREAS]")}</strong>, comprendido dentro de los siguientes linderos: <strong>{linderos || "[DESCRIPCIÓN DE LINDEROS SEGÚN ESCRITURA O CERTIFICADO DE TRADICIÓN]"}</strong>.</p>
+              <p><strong>SEGUNDA - TRADICIÓN Y SANEAMIENTO:</strong> EL{" "}PROMETIENTE{" "}VENDEDOR garantiza que adquirió el inmueble mediante Escritura Pública No. <strong>{escAntNum || "[NÚMERO ESCRITURA]"}</strong> de fecha <strong>{escAntFecha || "[FECHA ESCRITURA]"}</strong>, otorgada en la Notaría <strong>{escAntNotaria || "[NOTARÍA ANTERIOR]"}</strong>, debidamente registrada. Declara que el bien es de su exclusiva propiedad, lo posee de manera quieta, pública y pacífica, y se obliga a entregarlo libre de embargos, hipotecas, demandas civiles, condiciones resolutorias, patrimonio de familia o afectación a vivienda familiar (o a cancelarlos antes de la escritura), y a paz y salvo por concepto de impuesto predial, valorización, administración y servicios públicos domiciliarios hasta la fecha de entrega. Asimismo, saldrá al saneamiento por evicción y vicios redhibitorios conforme a la ley.</p>
+              <p><strong>TERCERA - PRECIO Y FORMA DE PAGO:</strong> El precio total acordado por la compraventa es la suma de <strong>{fmtPesos(totalNum)}</strong>, que EL{" "}PROMETIENTE{" "}COMPRADOR pagará a EL{" "}PROMETIENTE{" "}VENDEDOR de la siguiente manera:<br />
+              1. Un primer pago (arras confirmatorias / abono inicial) por valor de <strong>{fmtPesos(abonoNum)}</strong> a la firma del presente contrato, mediante <strong>{(medioPago || "Efectivo / Transferencia").trim()}</strong>, suma que EL{" "}PROMETIENTE{" "}VENDEDOR declara recibir a satisfacción.<br />
+              2. El saldo restante por valor de <strong>{fmtPesos(saldoNum)}</strong> el día del otorgamiento de la escritura pública de compraventa, mediante <strong>{(medioSaldo || "Transferencia bancaria / Cheque de gerencia").trim()}</strong>.</p>
+              <p><strong>CUARTA - OTORGAMIENTO DE ESCRITURA PÚBLICA:</strong> La escritura pública que perfeccionará la compraventa se otorgará el día <strong>{fEsc.getDate()}</strong> de <strong>{fEsc.toLocaleDateString("es-CO", { month: "long" })}</strong> de <strong>{fEsc.getFullYear()}</strong>, a las <strong>{horaEsc || "10:00 A. M."}</strong>, en la Notaría <strong>{notDef}</strong>. Las partes podrán modificar de común acuerdo y por escrito la fecha, hora o notaría mediante otrosí.</p>
+              <p><strong>QUINTA - ENTREGA MATERIAL:</strong> EL{" "}PROMETIENTE{" "}VENDEDOR realizará la entrega real y material del inmueble a EL{" "}PROMETIENTE{" "}COMPRADOR el día <strong>{fEnt}</strong>, en las mismas condiciones físicas en que fue inspeccionado, dejando constancia en el Acta de Entrega respectiva.</p>
+              <p><strong>SEXTA - GASTOS NOTARIALES, IMPUESTOS Y REGISTRO:</strong> Los gastos notariales que ocasione el otorgamiento de la escritura pública de compraventa serán asumidos por partes iguales (50 % cada parte). La retención en la fuente por enajenación de activos fijos será asumida exclusivamente por EL{" "}PROMETIENTE{" "}VENDEDOR. El impuesto de beneficencia (boleta fiscal) y los derechos de registro ante la Oficina de Registro de Instrumentos Públicos correrán por cuenta exclusiva de EL{" "}PROMETIENTE{" "}COMPRADOR.</p>
+              <p><strong>SÉPTIMA - CLÁUSULA PENAL Y MÉRITO EJECUTIVO:</strong> El incumplimiento total o parcial de cualquiera de las obligaciones aquí pactadas constituirá en mora a la parte incumplida y la obligará a pagar a la parte cumplida, a título de pena, una suma equivalente al <strong>{penalPct || "DIEZ POR CIENTO (10%)"}</strong> del valor total del negocio, sin necesidad de requerimiento judicial o privado previo y sin perjuicio de que la parte cumplida pueda exigir judicialmente el cumplimiento del contrato o su resolución junto con la indemnización de perjuicios (Arts. 1546 y 1594 C.C.). El presente documento presta pleno mérito ejecutivo para exigir las obligaciones dinerarias y de hacer aquí contenidas (Art. 422 C.G.P.).</p>
+              <p style={{ textAlign: "left" }}><strong>OCTAVA - NOTIFICACIONES:</strong> Para todos los efectos legales y judiciales, las partes autorizan recibir notificaciones en las siguientes direcciones:<br />
+              • <strong>EL{" "}PROMETIENTE{" "}VENDEDOR:</strong> Dirección {duenoDir || "[DIRECCIÓN]"} · Correo: {duenoEmail || "[EMAIL]"}<br />
+              • <strong>EL{" "}PROMETIENTE{" "}COMPRADOR:</strong> Dirección {clienteDir || "[DIRECCIÓN]"} · Correo: {clienteEmail || "[EMAIL]"}</p>
+              <p>Para constancia se firma en <strong>{item.municipio}, Casanare</strong>, a los <strong>{diaNum}</strong> días del mes de <strong>{mesNom}</strong> de <strong>{anioNum}</strong>, en dos (2) ejemplares del mismo tenor.</p>
 
-            <div className="space-y-8 pt-6 text-[11px]">
-              <div className="firma-v max-w-xs">
-                <div className="firma-digital-slot h-16">
-                  <canvas ref={sigRef} width={280} height={70} onMouseDown={iniF} onMouseMove={movF} onMouseUp={() => setDib(false)} onMouseLeave={() => setDib(false)} onTouchStart={iniF} onTouchMove={movF} onTouchEnd={() => setDib(false)} className="no-pdf w-full h-16 border border-dashed border-slate-300 rounded-lg bg-slate-50/40 touch-none cursor-crosshair" />
+              <div className="space-y-12 pt-8 text-[11px]">
+                <div className="firma-v max-w-xs pt-10">
+                  <div className="linea border-t border-slate-500 pt-1.5"><strong>{nomD}</strong><br />C.C. {ccD}<br />EL{" "}PROMETIENTE{" "}VENDEDOR · Huella</div>
                 </div>
-                <button type="button" onClick={() => sigRef.current.getContext("2d").clearRect(0, 0, 280, 70)} className="no-pdf text-[10px] text-slate-400 hover:text-red-500 underline mb-1">Borrar firma digital</button>
-                <div className="linea border-t border-slate-500 pt-1.5"><strong>{nomD}</strong><br />C.C. {ccD}<br />EL PROMETIENTE VENDEDOR · Huella</div>
+                <div className="firma-v max-w-xs pt-14">
+                  <div className="linea border-t border-slate-500 pt-1.5"><strong>{nomC}</strong><br />C.C. {ccC}<br />EL{" "}PROMETIENTE{" "}COMPRADOR · Huella</div>
+                </div>
               </div>
-              <div className="firma-v max-w-xs pt-10">
-                <div className="linea border-t border-slate-500 pt-1.5"><strong>{nomC}</strong><br />C.C. {ccC}<br />EL PROMETIENTE COMPRADOR · Huella</div>
-              </div>
-            </div>
-            <div className="pie text-right text-[10px] font-sans text-slate-400 pt-4">Formato generado en ArriendoYVendo.com</div>
-          </>
-        )}
+              <div className="pie text-right text-[10px] font-sans text-slate-400 pt-4">Formato generado en ArriendoYVendo.com</div>
+            </>
+          );
+        })()}
       </div>
 
       <button type="button" onClick={descargarContratoPDF} className="w-full bg-[#059669] hover:bg-[#047857] text-white font-extrabold py-3.5 rounded-xl text-xs shadow-sm">
@@ -152,6 +166,7 @@ const fmtPesos = (n) => "$" + Number(n || 0).toLocaleString("es-CO") + " COP";
     </div>
   );
 }
+
 
   export function ReciboContable({ numRecibo, mes, valor, medio, pagador, pagadorCC, receptor, receptorCC, inmuebleTxt, fechaPago }) {
   const canvasRef = useRef(null);
