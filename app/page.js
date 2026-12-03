@@ -96,6 +96,9 @@ export default function Home() {
   const [copiadoCat, setCopiadoCat] = useState(false);
   const [codInput, setCodInput] = useState("");
   const [waReclamo, setWaReclamo] = useState("");
+  const [editItem, setEditItem] = useState(null);
+  const [alertasAdmin, setAlertasAdmin] = useState([]);
+
 
 
 
@@ -152,8 +155,12 @@ export default function Home() {
 
   const esAdmin = session?.user?.email === "jualopez17@gmail.com";
 
-  useEffect(() => {
+    useEffect(() => {
     cargar();
+    try {
+      const favs = JSON.parse(localStorage.getItem("ayv_favs") || "[]");
+      if (Array.isArray(favs)) setFavoritos(favs);
+    } catch {}
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
       if (session?.user) cargarPerfil(session.user);
@@ -167,22 +174,32 @@ export default function Home() {
     return () => l.subscription.unsubscribe();
   }, []);
 
+  const toggleFav = (id) => {
+    const next = favoritos.includes(id) ? favoritos.filter((f) => f !== id) : [...favoritos, id];
+    setFavoritos(next);
+    try { localStorage.setItem("ayv_favs", JSON.stringify(next)); } catch {}
+  };
+
   async function cargarPerfil(user) {
     const { data } = await supabase.from("perfiles").select("*").eq("id", user.id).single();
+    const soyAdmin = user.email === "jualopez17@gmail.com";
     if (data) {
       setPerfil(data);
-      if (data.whatsapp) setTel(data.whatsapp);
+      if (data.whatsapp && !soyAdmin) setTel(data.whatsapp);
       if (data.nombre) { setCDueno(data.nombre); setRReceptor(data.nombre); }
       setSlugEdit(data.slug || data.nombre?.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "");
       setTemaEdit(data.tema || "claro");
     }
     const { data: conts } = await supabase.from("contactos_realizados").select("inmueble_id").eq("usuario_id", user.id);
     if (conts) setMisContactos(conts.map((c) => c.inmueble_id));
-    if (user.email === "jualopez17@gmail.com") {
+    if (soyAdmin) {
       const { data: us } = await supabase.from("perfiles").select("*").order("creado_en", { ascending: false });
       if (us) setUsuariosAdmin(us);
+      const { data: als } = await supabase.from("alertas_busqueda").select("*").order("creado_en", { ascending: false });
+      if (als) setAlertasAdmin(als);
     }
   }
+
   async function cargar() {
     const { data } = await supabase.from("inmuebles").select("*, perfiles(nombre, wa_verificado, insignia_oro, slug)").order("creado_en", { ascending: false });
     const lista = data && data.length > 0 ? data : MUESTRAS;
