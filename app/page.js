@@ -935,14 +935,22 @@ export default function Home() {
                     </select>
                     {itemContrato && (
                       <>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                           <div>
                             <span className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Dirección exacta del inmueble*</span>
                             <input placeholder="Ej: Cra 19 # 14-40, Barrio Pradera" value={cDir} onChange={(e) => setCDir(e.target.value)} className="w-full border rounded-xl p-2.5" />
                           </div>
                           <div>
+                            <span className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Matrícula Inmobiliaria (Opcional)</span>
+                            <input placeholder="Ej: 470-12345" value={cMatricula} onChange={(e) => setCMatricula(e.target.value)} className="w-full border rounded-xl p-2.5" />
+                          </div>
+                          <div>
                             <span className="block text-[10px] font-bold uppercase text-slate-400 mb-1">{itemContrato.operacion === "Arriendo" ? "Fecha de inicio contrato*" : "Fecha entrega inmueble*"}</span>
                             <input type="date" value={cFecha} onChange={(e) => setCFecha(e.target.value)} className="w-full border rounded-xl p-2.5" />
+                          </div>
+                          <div>
+                            <span className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Medio de pago</span>
+                            <input placeholder="Ej: Efectivo / Transferencia Nequi" value={cMedioPago} onChange={(e) => setCMedioPago(e.target.value)} className="w-full border rounded-xl p-2.5" />
                           </div>
                           <div>
                             <span className="block text-[10px] font-bold uppercase text-slate-400 mb-1">{itemContrato.operacion === "Arriendo" ? "Nombre Arrendador (Dueño)*" : "Nombre Vendedor*"}</span>
@@ -952,6 +960,18 @@ export default function Home() {
                             <span className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Cédula Dueño / Vendedor*</span>
                             <input placeholder="Sin puntos ni espacios" value={cDuenoCC} onChange={(e) => setCDuenoCC(e.target.value)} className="w-full border rounded-xl p-2.5" />
                           </div>
+                          {itemContrato.operacion === "Arriendo" && (
+                            <>
+                              <div>
+                                <span className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Dirección notificación Arrendador</span>
+                                <input placeholder="Ej: Calle 10 # 20-15, Yopal" value={cDuenoDir} onChange={(e) => setCDuenoDir(e.target.value)} className="w-full border rounded-xl p-2.5" />
+                              </div>
+                              <div>
+                                <span className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Correo notificación Arrendador</span>
+                                <input type="email" placeholder="correo@ejemplo.com" value={cDuenoEmail || session?.user?.email || ""} onChange={(e) => setCDuenoEmail(e.target.value)} className="w-full border rounded-xl p-2.5" />
+                              </div>
+                            </>
+                          )}
                           <div>
                             <span className="block text-[10px] font-bold uppercase text-slate-400 mb-1">{itemContrato.operacion === "Arriendo" ? "Nombre Arrendatario (Inquilino)*" : "Nombre Comprador*"}</span>
                             <input placeholder="Nombre completo" value={cCliente} onChange={(e) => setCCliente(e.target.value)} className="w-full border rounded-xl p-2.5" />
@@ -960,21 +980,32 @@ export default function Home() {
                             <span className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Cédula Inquilino / Comprador*</span>
                             <input placeholder="Sin puntos ni espacios" value={cClienteCC} onChange={(e) => setCClienteCC(e.target.value)} className="w-full border rounded-xl p-2.5" />
                           </div>
-                          {itemContrato.operacion === "Venta" && (
+                          {itemContrato.operacion === "Arriendo" ? (
                             <>
                               <div>
-                                <span className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Matrícula Inmobiliaria (Opcional)</span>
-                                <input placeholder="Ej: 470-12345" value={cMatricula} onChange={(e) => setCMatricula(e.target.value)} className="w-full border rounded-xl p-2.5" />
+                                <span className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Correo notificación Arrendatario</span>
+                                <input type="email" placeholder="inquilino@ejemplo.com" value={cClienteEmail} onChange={(e) => setCClienteEmail(e.target.value)} className="w-full border rounded-xl p-2.5" />
                               </div>
                               <div>
-                                <span className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Fecha firma Escritura en Notaría</span>
-                                <input type="date" value={cFechaEsc} onChange={(e) => setCFechaEsc(e.target.value)} className="w-full border rounded-xl p-2.5" />
+                                <span className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Nombre Codeudor (Opcional)</span>
+                                <input placeholder="Dejar vacío si no aplica" value={cCodeudor} onChange={(e) => setCCodeudor(e.target.value)} className="w-full border rounded-xl p-2.5" />
                               </div>
+                              {cCodeudor.trim() && (
+                                <div>
+                                  <span className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Cédula Codeudor</span>
+                                  <input placeholder="Sin puntos ni espacios" value={cCodeudorCC} onChange={(e) => setCCodeudorCC(e.target.value)} className="w-full border rounded-xl p-2.5" />
+                                </div>
+                              )}
                             </>
+                          ) : (
+                            <div>
+                              <span className="block text-[10px] font-bold uppercase text-slate-400 mb-1">Fecha firma Escritura en Notaría</span>
+                              <input type="date" value={cFechaEsc} onChange={(e) => setCFechaEsc(e.target.value)} className="w-full border rounded-xl p-2.5" />
+                            </div>
                           )}
                         </div>
-                        <DocumentoLegal item={itemContrato} dir={cDir} dueno={cDueno} duenoCC={cDuenoCC} cliente={cCliente} clienteCC={cClienteCC} fecha={cFecha} matricula={cMatricula} fechaEscritura={cFechaEsc} />
-                        <button onClick={() => window.print()} className="w-full bg-[#059669] text-white font-extrabold py-3 rounded-xl text-xs">🖨️ Imprimir / Guardar PDF Limpio (Listo para Notaría)</button>
+                        <DocumentoLegal item={itemContrato} dir={cDir} matricula={cMatricula} medioPago={cMedioPago} dueno={cDueno} duenoCC={cDuenoCC} duenoDir={cDuenoDir} duenoEmail={cDuenoEmail || session?.user?.email} cliente={cCliente} clienteCC={cClienteCC} clienteEmail={cClienteEmail} codeudor={cCodeudor} codeudorCC={cCodeudorCC} fecha={cFecha} fechaEscritura={cFechaEsc} />
+
                       </>
                     )}
                   </>
