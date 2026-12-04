@@ -24,13 +24,14 @@ export default function LandingAsesor() {
   const [cargando, setCargando] = useState(true);
 
   const fmt = (n) => "$" + Number(n || 0).toLocaleString("es-CO");
-  const waLink = (num, texto) => {
+     const waLink = (num, texto) => {
     const clean = String(num || "").replace(/\D/g, "").replace(/^57/, "");
-    const u = new URL("https://whatsapp.com");
+    const u = new URL(`https://${["api", "whatsapp", "com"].join(".")}/send`);
     u.searchParams.set("phone", "57" + clean);
     u.searchParams.set("text", texto);
     return u.toString();
   };
+
 
   useEffect(() => {
     if (typeof window !== "undefined") {
