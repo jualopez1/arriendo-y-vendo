@@ -102,6 +102,10 @@ export default function Home() {
   const [editItem, setEditItem] = useState(null);
   const [alertasAdmin, setAlertasAdmin] = useState([]);
     const [subCuenta, setSubCuenta] = useState("propiedades");
+    const [editandoPerfil, setEditandoPerfil] = useState(false);
+  const [nombreEdit, setNombreEdit] = useState("");
+  const [waEdit, setWaEdit] = useState("");
+
   const descargarTarjetaQR = () => {
     if (!slugEdit) return alert("Primero guarda el enlace de tu portafolio en 'Mi Web & QR'.");
     const urlCat = window.location.origin + "/" + slugEdit;
@@ -1394,25 +1398,44 @@ export default function Home() {
                     </div>
                   </div>
 
-                  <div className="bg-white rounded-2xl border p-4 space-y-2 text-xs shadow-sm">
-                    <span className="block text-[10px] font-extrabold uppercase text-slate-400">⚡ Acciones Rápidas</span>
-                    <button onClick={() => { setSubDoc("recibo"); setTab("contratos"); }} className="w-full text-left p-2.5 rounded-xl hover:bg-slate-50 font-bold flex items-center justify-between border border-slate-100">
-                      <span>🧾 Hacer Recibo de Caja</span><span className="text-slate-400">→</span>
-                    </button>
-                    <button onClick={() => { setSubDoc("contrato"); setTab("contratos"); }} className="w-full text-left p-2.5 rounded-xl hover:bg-slate-50 font-bold flex items-center justify-between border border-slate-100">
-                      <span>📄 Contratos Notaría (Gratis)</span><span className="text-slate-400">→</span>
-                    </button>
-                    {misInmuebles.filter((i) => !i.codigo_reclamo).length > 1 && slugEdit && (
-                      <>
-                        <button onClick={descargarTarjetaQR} className="w-full text-left p-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-950 font-extrabold flex items-center justify-between">
-                          <span>🪪 Descargar Tarjeta con QR</span><span>↓</span>
-                        </button>
-                        <button onClick={() => { navigator.clipboard.writeText(window.location.origin + "/" + slugEdit); setCopiadoCat(true); setTimeout(() => setCopiadoCat(false), 2500); }} className="w-full text-left p-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-extrabold flex items-center justify-between">
-                          <span>{copiadoCat ? "✅ ¡Enlace Copiado!" : "🔗 Copiar Link de mi Web"}</span><span>↗</span>
-                        </button>
-                      </>
-                    )}
+                                <div className="bg-white rounded-2xl border p-4 sm:p-5 shadow-sm space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 rounded-2xl bg-[#059669]/10 text-[#059669] flex items-center justify-center font-black text-lg">
+                      {(perfil?.nombre || session.user.email || "U")[0].toUpperCase()}
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <h2 className="font-extrabold text-base leading-tight">👋 Hola, {perfil?.nombre || session.user.email}</h2>
+                        <button type="button" onClick={() => { setNombreEdit(perfil?.nombre || ""); setWaEdit(perfil?.whatsapp || ""); setEditandoPerfil(!editandoPerfil); }} className="text-[11px] font-bold text-sky-700 bg-sky-50 hover:bg-sky-100 px-2 py-0.5 rounded-lg">✏️ Editar</button>
+                      </div>
+                      <p className="text-xs text-slate-500 mt-0.5">📲 {perfil?.whatsapp || "Sin WhatsApp"} · {perfil?.wa_verificado ? "✅ Verificado" : "Cuenta Activa"}</p>
+                    </div>
                   </div>
+                  <div className="flex items-center gap-2 ml-auto">
+                    <button onClick={() => setTab("publicar")} className="bg-[#059669] hover:bg-[#047857] text-white font-extrabold text-xs px-4 py-2.5 rounded-xl shadow-sm">+ Nueva Propiedad</button>
+                    <button onClick={() => { supabase.auth.signOut(); setUsuariosAdmin([]); setAlertasAdmin([]); }} className="text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 px-3.5 py-2.5 rounded-xl">Salir</button>
+                  </div>
+                </div>
+
+                {editandoPerfil && (
+                  <form
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      const cleanWa = String(waEdit || "").replace(/\D/g, "");
+                      await supabase.from("perfiles").update({ nombre: nombreEdit.trim(), whatsapp: cleanWa }).eq("id", session.user.id);
+                      setEditandoPerfil(false);
+                      cargarPerfil(session.user);
+                    }}
+                    className="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs"
+                  >
+                    <input required placeholder="Tu nombre o Inmobiliaria" value={nombreEdit} onChange={(e) => setNombreEdit(e.target.value)} className="border rounded-xl px-3 py-2 font-bold" />
+                    <input required type="tel" placeholder="WhatsApp (10 dígitos)" value={waEdit} onChange={(e) => setWaEdit(e.target.value)} className="border rounded-xl px-3 py-2 font-bold" />
+                    <button type="submit" className="bg-[#0F172A] text-white font-extrabold py-2 rounded-xl">Guardar Datos</button>
+                  </form>
+                )}
+              </div>
+
                 </div>
           
 
