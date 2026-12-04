@@ -105,6 +105,13 @@ export default function Home() {
     const [editandoPerfil, setEditandoPerfil] = useState(false);
   const [nombreEdit, setNombreEdit] = useState("");
   const [waEdit, setWaEdit] = useState("");
+    const [modoOscuro, setModoOscuro] = useState(false);
+  const toggleModoOscuro = () => {
+    const next = !modoOscuro;
+    setModoOscuro(next);
+    try { localStorage.setItem("cr_dark", next ? "1" : "0"); } catch {}
+  };
+
 
   const descargarTarjetaQR = () => {
     if (!slugEdit) return alert("Primero guarda el enlace de tu portafolio en 'Mi Web & QR'.");
@@ -204,6 +211,8 @@ export default function Home() {
     useEffect(() => {
     cargar();
     try {
+            if (localStorage.getItem("cr_dark") === "1") setModoOscuro(true);
+
       const favs = JSON.parse(localStorage.getItem("ayv_favs") || "[]");
       if (Array.isArray(favs)) setFavoritos(favs);
     } catch {}
@@ -460,7 +469,22 @@ export default function Home() {
   const misVencidos30 = misInmuebles.filter((i) => i.estado === "activo" && diasDesde(i.creado_en) >= 30);
   const adminVencidos30 = activos.filter((i) => !String(i.id).startsWith("m") && diasDesde(i.creado_en) >= 30);
   return (
-    <div className="min-h-screen pb-20 md:pb-10 bg-[#F8FAFC]">
+       return (
+    <div className={"min-h-screen pb-24 md:pb-12 transition-colors " + (modoOscuro ? "cr-dark bg-[#070B14] text-slate-100" : "bg-[#F8FAFC] text-[#0F172A]")}>
+      {modoOscuro && (
+        <style>{`
+          .cr-dark header, .cr-dark nav { background-color: rgba(15, 23, 42, 0.94) !important; border-color: #1e293b !important; }
+          .cr-dark .bg-white { background-color: #0f172a !important; color: #f1f5f9 !important; border-color: #1e293b !important; }
+          .cr-dark .bg-slate-50, .cr-dark .bg-slate-100 { background-color: #1e293b !important; color: #e2e8f0 !important; border-color: #334155 !important; }
+          .cr-dark .text-slate-900, .cr-dark .text-slate-800, .cr-dark .text-slate-700, .cr-dark .text-\\[\\#0F172A\\] { color: #f8fafc !important; }
+          .cr-dark .text-slate-600, .cr-dark .text-slate-500 { color: #94a3b8 !important; }
+          .cr-dark input, .cr-dark select, .cr-dark textarea { background-color: #1e293b !important; color: #f8fafc !important; border-color: #334155 !important; }
+          .cr-dark .border, .cr-dark .border-t, .cr-dark .border-b, .cr-dark .border-slate-200 { border-color: #1e293b !important; }
+          .cr-dark #area-contrato-limpio, .cr-dark #area-recibo-limpio { background-color: #ffffff !important; color: #0f172a !important; }
+          .cr-dark #area-contrato-limpio *, .cr-dark #area-recibo-limpio * { color: #0f172a !important; }
+        `}</style>
+      )}
+
       {avisoShare && (
         <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-[#0F172A] text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg">
           {avisoShare}
@@ -476,6 +500,32 @@ export default function Home() {
               <span className="text-[11px] font-medium text-slate-500">Casanare sin intermediarios</span>
             </div>
           </button>
+                  <button
+            type="button"
+            onClick={toggleModoOscuro}
+            title={modoOscuro ? "Cambiar a Modo Claro" : "Cambiar a Modo Oscuro"}
+            className={"ml-auto md:ml-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-extrabold transition-all active:translate-y-0.5 select-none " + (modoOscuro ? "bg-gradient-to-b from-slate-800 to-slate-950 text-amber-300 border border-amber-400/40 shadow-[0_3px_0_#020617,0_4px_12px_rgba(251,191,36,0.28)]" : "bg-gradient-to-b from-white to-slate-100 text-slate-700 border border-slate-300 shadow-[0_3px_0_#cbd5e1,0_4px_10px_rgba(15,23,42,0.12)]")}
+          >
+            {modoOscuro ? (
+              <svg viewBox="0 0 32 32" className="w-4 h-4 drop-shadow-[0_0_5px_rgba(251,191,36,0.9)]">
+                <g fill="#FBBF24" stroke="#D97706" strokeWidth="0.6">
+                  <polygon points="16,1 18.2,9 13.8,9" />
+                  <polygon points="16,31 18.2,23 13.8,23" />
+                  <polygon points="1,16 9,18.2 9,13.8" />
+                  <polygon points="31,16 23,18.2 23,13.8" />
+                  <polygon points="5.4,5.4 11.8,9.8 9.8,11.8" />
+                  <polygon points="26.6,26.6 20.2,22.2 22.2,20.2" />
+                  <polygon points="26.6,5.4 22.2,11.8 20.2,9.8" />
+                  <polygon points="5.4,26.6 9.8,20.2 11.8,22.2" />
+                </g>
+                <circle cx="16" cy="16" r="6.2" fill="#F59E0B" stroke="#FEF08A" strokeWidth="1.2" />
+              </svg>
+            ) : (
+              <span className="w-4 h-4 rounded-full bg-gradient-to-br from-slate-700 to-slate-950 text-amber-300 flex items-center justify-center text-[10px] shadow-inner">🌙</span>
+            )}
+            <span className="hidden sm:inline">{modoOscuro ? "Sol Casanare" : "Oscuro"}</span>
+          </button>
+
 
           <nav className="hidden md:flex items-center gap-2">
             <button onClick={() => setTab("explorar")} className={"px-3.5 py-2 rounded-xl text-sm font-bold " + (tab === "explorar" ? "bg-emerald-50 text-[#059669]" : "text-slate-600")}>Explorar</button>
