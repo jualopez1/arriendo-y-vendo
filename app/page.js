@@ -1375,21 +1375,22 @@ export default function Home() {
                     <p className="text-[11px] text-slate-600">Ingresa el código que te enviamos por WhatsApp para recibir tu anuncio:</p>
                     <div className="flex gap-2">
                       <input placeholder="Ej: CAS-4829" value={codInput} onChange={(e) => setCodInput(e.target.value.toUpperCase())} className="flex-1 min-w-0 bg-white border rounded-xl px-3 py-2 font-mono font-bold uppercase" />
-                      <button
+                                            <button
                         type="button"
                         onClick={async () => {
                           const cod = codInput.trim();
                           if (!cod) return;
-                          const { data: enc } = await supabase.from("inmuebles").select("*").eq("codigo_reclamo", cod).single();
-                          if (!enc) return alert("Código no encontrado o ya fue reclamado.");
-                          await supabase.from("inmuebles").update({ usuario_id: session.user.id, codigo_reclamo: null }).eq("id", enc.id);
-                          setCodInput(""); cargar();
-                          alert(`¡Listo! La propiedad "${enc.titulo}" ahora es tuya.`);
+                          const { data: tit, error } = await supabase.rpc("reclamar_inmueble", { cod });
+                          if (error) return alert(error.message);
+                          setCodInput("");
+                          await cargar();
+                          alert(`¡Listo! La propiedad "${tit}" ahora es tuya.`);
                         }}
                         className="bg-sky-600 hover:bg-sky-700 text-white font-extrabold px-3.5 rounded-xl shrink-0"
                       >
                         Reclamar
                       </button>
+
                     </div>
                   </div>
 
