@@ -190,11 +190,14 @@ export default function Home() {
   const numRecibo = String(Math.floor(1000 + (Date.now() % 9000)));
 
   const fmt = (n) => "$" + Number(n || 0).toLocaleString("es-CO");
-  const waHrefBuild = (num, texto) => {
+    const waHrefBuild = (num, texto) => {
     const clean = String(num || "").replace(/\D/g, "").replace(/^57/, "");
-    const host = ["api", "whatsapp", "com"].join(".");
-    return `https://${host}/send?phone=57${clean}&text=${encodeURIComponent(texto)}`;
+    const u = new URL(`https://${["api", "whatsapp", "com"].join(".")}/send`);
+    u.searchParams.set("phone", "57" + clean);
+    u.searchParams.set("text", texto);
+    return u.toString();
   };
+
 
   const esAdmin = session?.user?.email === "jualopez17@gmail.com";
 
