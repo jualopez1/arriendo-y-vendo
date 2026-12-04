@@ -469,7 +469,7 @@ export default function Home() {
   const misVencidos30 = misInmuebles.filter((i) => i.estado === "activo" && diasDesde(i.creado_en) >= 30);
   const adminVencidos30 = activos.filter((i) => !String(i.id).startsWith("m") && diasDesde(i.creado_en) >= 30);
   return (
-       return (
+       
     <div className={"min-h-screen pb-24 md:pb-12 transition-colors " + (modoOscuro ? "cr-dark bg-[#070B14] text-slate-100" : "bg-[#F8FAFC] text-[#0F172A]")}>
       {modoOscuro && (
         <style>{`
