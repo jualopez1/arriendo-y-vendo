@@ -101,6 +101,42 @@ export default function Home() {
   const [waReclamo, setWaReclamo] = useState("");
   const [editItem, setEditItem] = useState(null);
   const [alertasAdmin, setAlertasAdmin] = useState([]);
+    const [subCuenta, setSubCuenta] = useState("propiedades");
+  const descargarTarjetaQR = () => {
+    if (!slugEdit) return alert("Primero guarda el enlace de tu portafolio en 'Mi Web & QR'.");
+    const urlCat = window.location.origin + "/" + slugEdit;
+    const c = document.createElement("canvas");
+    c.width = 900; c.height = 500;
+    const ctx = c.getContext("2d");
+    const acento = perfil?.color_acento || "#059669";
+    ctx.fillStyle = "#0F172A"; ctx.fillRect(0, 0, 900, 500);
+    ctx.fillStyle = acento; ctx.fillRect(0, 0, 24, 500);
+    ctx.fillStyle = "#ffffff"; ctx.font = "bold 38px sans-serif";
+    ctx.fillText((perfil?.nombre || "Asesor Inmobiliario").toUpperCase(), 64, 120);
+    ctx.fillStyle = acento; ctx.font = "bold 20px sans-serif";
+    ctx.fillText("✓ ASESOR VERIFICADO · CASANARERAÍZ", 64, 162);
+    ctx.fillStyle = "#cbd5e1"; ctx.font = "20px sans-serif";
+    ctx.fillText((bioEdit || "Arriendos y Ventas en Casanare · Atención Directa").slice(0, 56), 64, 215);
+    ctx.fillStyle = "#ffffff"; ctx.font = "bold 26px sans-serif";
+    ctx.fillText(`📲 WhatsApp: ${perfil?.whatsapp || tel || ""}`, 64, 340);
+    ctx.fillStyle = "#94a3b8"; ctx.font = "18px monospace";
+    ctx.fillText((typeof window !== "undefined" ? window.location.host : "casanareraiz.com") + "/" + slugEdit, 64, 385);
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(620, 115, 220, 220);
+    const qrImg = new Image();
+    qrImg.crossOrigin = "anonymous";
+    qrImg.onload = () => {
+      ctx.drawImage(qrImg, 630, 125, 200, 200);
+      ctx.fillStyle = "#94a3b8"; ctx.font = "bold 14px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("ESCANEA MI PORTAFOLIO", 730, 362);
+      const a = document.createElement("a");
+      a.href = c.toDataURL("image/png");
+      a.download = `Tarjeta_QR_${slugEdit}.png`;
+      a.click();
+    };
+    const qrHost = ["api", "qrserver", "com"].join(".");
+    qrImg.src = `https://${qrHost}/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(urlCat)}`;
+  };
+
 
 
 
