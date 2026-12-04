@@ -1277,7 +1277,7 @@ export default function Home() {
           </main>
         )}
         {tab === "cuenta" && (
-        <main className="max-w-lg mx-auto px-4 pt-6">
+         <main className="max-w-6xl mx-auto px-4 pt-6">
           {!session || authModo === "recuperar" ? (
             <form onSubmit={handleAuth} className="bg-white rounded-2xl border p-6 space-y-3 shadow-sm max-w-md mx-auto">
               <h1 className="text-lg font-extrabold text-center">
@@ -1326,247 +1326,94 @@ export default function Home() {
               )}
             </form>
           ) : (
-            <div className="space-y-4">
-              <div className="bg-white rounded-2xl border p-5 space-y-3">
-                <div className="flex justify-between items-center">
+                         <div className="space-y-5">
+              <div className="bg-white rounded-2xl border p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-2xl bg-[#059669]/10 text-[#059669] flex items-center justify-center font-black text-lg">
+                    {(perfil?.nombre || session.user.email || "U")[0].toUpperCase()}
+                  </div>
                   <div>
-                    <h2 className="font-extrabold text-sm">{perfil?.nombre || session.user.email}</h2>
-                    <p className="text-xs text-slate-500">{perfil?.whatsapp || session.user.email}</p>
+                    <h2 className="font-extrabold text-base leading-tight">👋 Hola, {perfil?.nombre || session.user.email}</h2>
+                    <p className="text-xs text-slate-500 mt-0.5">📲 {perfil?.whatsapp || "Sin WhatsApp"} · {perfil?.wa_verificado ? "✅ Verificado" : "Cuenta Activa"}</p>
                   </div>
-                  <button onClick={() => supabase.auth.signOut()} className="text-xs font-bold text-red-600 flex items-center gap-1"><LogOut className="w-4 h-4" /> Salir</button>
                 </div>
+                <div className="flex items-center gap-2 ml-auto">
+                  <button onClick={() => setTab("publicar")} className="bg-[#059669] hover:bg-[#047857] text-white font-extrabold text-xs px-4 py-2.5 rounded-xl shadow-sm">+ Nueva Propiedad</button>
+                  <button onClick={() => { supabase.auth.signOut(); setUsuariosAdmin([]); setAlertasAdmin([]); }} className="text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 px-3.5 py-2.5 rounded-xl">Salir</button>
+                </div>
+              </div>
 
-                <div className="border-t pt-3 space-y-2 text-xs">
-                  <span className="block text-[10px] font-extrabold uppercase text-slate-400">Nivel de Confianza de tu Cuenta</span>
-                  <div className="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl">
-                    <span>1. ✅ Verificado por WhatsApp</span>
-                    {perfil?.wa_verificado ? <span className="font-extrabold text-[#059669]">Activo</span> : (
-                      <a href={waHrefBuild("3164847433", `Hola Juan, solicito activar mi sello Verificado por WhatsApp en ArriendoYVendo. Nombre: ${perfil?.nombre}, WhatsApp: ${perfil?.whatsapp}, Correo: ${session.user.email}`)} target="_blank" rel="noreferrer" className="bg-[#059669] text-white font-bold px-3 py-1 rounded-lg">Solicitar →</a>
-                    )}
-                  </div>
-                  <div className="flex items-center justify-between bg-amber-50/60 p-2.5 rounded-xl">
-                    <span>2. 🏅 Insignia Oro (Rostro · Sale de 1ras)</span>
-                    {perfil?.insignia_oro ? <span className="font-extrabold text-[#D97706]">Activo</span> : (
-                      <a href={waHrefBuild("3164847433", `Hola Juan, envío mi foto de verificación de rostro para activar mi Insignia Oro en ArriendoYVendo. Nombre: ${perfil?.nombre}, Correo: ${session.user.email}`)} target="_blank" rel="noreferrer" className="bg-[#D97706] text-white font-bold px-3 py-1 rounded-lg">Solicitar Oro →</a>
-                    )}
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                <button onClick={() => setSubCuenta("propiedades")} className={"bg-white rounded-2xl border p-4 text-left transition hover:shadow-md " + (subCuenta === "propiedades" ? "border-[#059669] ring-2 ring-[#059669]/20" : "")}>
+                  <span className="block text-[10px] font-extrabold uppercase text-slate-400">🟢 Activas</span>
+                  <span className="text-xl font-black text-[#0F172A] mt-1 block">{misInmuebles.filter((i) => i.estado === "activo").length}</span>
+                  <span className="text-[11px] text-slate-500">En vitrina pública</span>
+                </button>
+                <button onClick={() => setSubCuenta("propiedades")} className="bg-white rounded-2xl border p-4 text-left transition hover:shadow-md">
+                  <span className="block text-[10px] font-extrabold uppercase text-slate-400">🏆 Cerradas</span>
+                  <span className="text-xl font-black text-[#059669] mt-1 block">{misInmuebles.filter((i) => i.estado === "arrendado" || i.estado === "vendido").length}</span>
+                  <span className="text-[11px] text-slate-500">Negocios concretados</span>
+                </button>
+                <button onClick={() => setSubCuenta("web")} className={"bg-white rounded-2xl border p-4 text-left transition hover:shadow-md " + (subCuenta === "web" ? "border-[#059669] ring-2 ring-[#059669]/20" : "")}>
+                  <span className="block text-[10px] font-extrabold uppercase text-slate-400">🌐 Mi Portafolio</span>
+                  <span className="text-sm font-black text-[#0F172A] mt-1.5 block truncate">{misInmuebles.filter((i) => !i.codigo_reclamo).length > 1 ? `/${slugEdit}` : "Activa con 2+ casas"}</span>
+                  <span className="text-[11px] text-[#059669] font-bold">Configurar Web & QR →</span>
+                </button>
+                <div className="bg-white rounded-2xl border p-4 text-left">
+                  <span className="block text-[10px] font-extrabold uppercase text-slate-400">🛡️ Confianza</span>
+                  <div className="flex flex-wrap gap-1 mt-1.5">
+                    <span className={"text-[10px] font-extrabold px-2 py-0.5 rounded-full " + (perfil?.wa_verificado ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-500")}>{perfil?.wa_verificado ? "✅ WA Activo" : "WA Pendiente"}</span>
+                    <span className={"text-[10px] font-extrabold px-2 py-0.5 rounded-full " + (perfil?.insignia_oro ? "bg-amber-100 text-amber-900" : "bg-slate-100 text-slate-400")}>{perfil?.insignia_oro ? "🏅 Oro" : "Oro Opcional"}</span>
                   </div>
                 </div>
               </div>
 
-              {misVencidos30.length > 0 && (
-                <div className="bg-amber-50 border border-amber-300 rounded-2xl p-4 space-y-2.5 text-xs">
-                  <span className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase text-amber-800"><Clock className="w-4 h-4" /> Revisión de 30 días</span>
-                  {misVencidos30.map((v) => (
-                    <div key={v.id} className="bg-white rounded-xl p-3 border border-amber-200 space-y-2">
-                      <p className="font-bold">{v.titulo}</p>
-                      <p className="text-[11px] text-slate-600">¿Ya la {v.operacion === "Arriendo" ? "arrendaste" : "vendiste"} o sigue disponible?</p>
-                      <div className="flex gap-2">
-                        <button onClick={async () => { const n = v.operacion === "Arriendo" ? "arrendado" : "vendido"; await supabase.from("inmuebles").update({ estado: n }).eq("id", v.id); setItemContrato({ ...v, estado: n }); setTab("contratos"); cargar(); }} className="flex-1 bg-[#059669] text-white font-bold py-1.5 rounded-lg">✅ Sí, ya hice negocio</button>
-                        <button onClick={async () => { await supabase.from("inmuebles").update({ creado_en: new Date().toISOString() }).eq("id", v.id); cargar(); }} className="flex-1 bg-slate-100 text-slate-800 font-bold py-1.5 rounded-lg flex items-center justify-center gap-1"><RefreshCw className="w-3.5 h-3.5" /> Sigue disponible</button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-              {esAdmin && (
-                <div className="bg-slate-900 text-white rounded-2xl p-5 space-y-4">
-                  <span className="block text-[10px] font-extrabold uppercase text-amber-400">👑 Panel Administrador (Solo visible para ti)</span>
-                  <div className="space-y-2 max-h-56 overflow-y-auto">
-                    {usuariosAdmin.map((u) => (
-                      <div key={u.id} className="bg-slate-800 rounded-xl p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-                        <div>
-                          <p className="font-bold">{u.nombre || "Sin nombre"}</p>
-                          <p className="text-[11px] text-slate-400">{u.whatsapp || "Sin WA"}</p>
-                        </div>
-                        <div className="flex gap-1.5">
-                          <button onClick={async () => { await supabase.from("perfiles").update({ wa_verificado: !u.wa_verificado }).eq("id", u.id); cargarPerfil(session.user); cargar(); }} className={"px-2.5 py-1 rounded-lg font-bold text-[11px] " + (u.wa_verificado ? "bg-emerald-600 text-white" : "bg-slate-700 text-slate-300")}>
-                            {u.wa_verificado ? "✅ WA Activo" : "Activar WA"}
-                          </button>
-                          <button onClick={async () => { await supabase.from("perfiles").update({ insignia_oro: !u.insignia_oro }).eq("id", u.id); cargarPerfil(session.user); cargar(); }} className={"px-2.5 py-1 rounded-lg font-bold text-[11px] " + (u.insignia_oro ? "bg-amber-500 text-slate-950" : "bg-slate-700 text-slate-300")}>
-                            {u.insignia_oro ? "🏅 Oro Activo" : "Activar Oro"}
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-
-                  {adminVencidos30.length > 0 && (
-                    <div className="border-t border-slate-700 pt-3 space-y-2">
-                      <span className="block text-[10px] font-extrabold uppercase text-amber-300">⏰ Publicaciones con +30 días ({adminVencidos30.length})</span>
-                      {adminVencidos30.map((v) => (
-                        <div key={v.id} className="bg-slate-800 rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs">
-                          <div className="truncate">
-                            <p className="font-bold truncate">{v.titulo}</p>
-                            <p className="text-[10px] text-slate-400">Hace {diasDesde(v.creado_en)} días · {v.whatsapp_contacto}</p>
-                          </div>
-                          <div className="flex gap-1 shrink-0">
-                            <a href={waHrefBuild(v.whatsapp_contacto, `Hola, tu anuncio "${v.titulo}" cumple 30 días en ArriendoYVendo.com. ¿Sigue disponible o ya hiciste negocio?`)} target="_blank" rel="noreferrer" className="bg-emerald-600 text-white font-bold px-2.5 py-1 rounded-lg text-[11px]">📲 WA</a>
-                            <button onClick={async () => { await supabase.from("inmuebles").update({ estado: "pausado" }).eq("id", v.id); cargar(); }} className="bg-red-600 text-white font-bold px-2.5 py-1 rounded-lg text-[11px]">Pausar</button>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                                   {alertasAdmin.length > 0 && (
-                    <div className="border-t border-slate-700 pt-3 space-y-2">
-                      <span className="block text-[10px] font-extrabold uppercase text-sky-300">🔔 Buscadores esperando inmueble ({alertasAdmin.length})</span>
-                      <div className="space-y-1.5 max-h-40 overflow-y-auto">
-                        {alertasAdmin.map((a) => (
-                          <div key={a.id} className="bg-slate-800 rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs">
-                            <div>
-                              <p className="font-bold">{a.operacion} en {a.municipio}</p>
-                              <p className="text-[10px] text-slate-400">WA: {a.contacto}</p>
-                            </div>
-                            <a href={waHrefBuild(a.contacto, `Hola, vimos tu solicitud buscando ${a.operacion.toLowerCase()} en ${a.municipio}. ¡Ya tenemos opciones disponibles!`)} target="_blank" rel="noreferrer" className="bg-sky-600 text-white font-bold px-2.5 py-1 rounded-lg text-[11px] shrink-0">📲 Avisar</a>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {favoritos.length > 0 && (
-                <div className="bg-white rounded-2xl border p-5 space-y-2.5">
-                  <h3 className="font-extrabold text-sm">❤️ Mis Favoritos ({favoritos.length})</h3>
-                  {inmuebles.filter((i) => favoritos.includes(i.id)).map((fav) => (
-                    <div key={fav.id} className="border rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs">
-                      <div onClick={() => { setDetalle(fav); setTab("explorar"); }} className="cursor-pointer flex-1 truncate">
-                        <p className="font-bold truncate">{fav.titulo}</p>
-                        <p className="text-[11px] font-bold text-[#059669]">{fmt(fav.precio)} · {fav.municipio}</p>
-                      </div>
-                      <button type="button" onClick={() => toggleFav(fav.id)} className="text-[11px] font-bold text-red-500 bg-red-50 px-2.5 py-1 rounded-lg shrink-0">Quitar ❤️</button>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-
-                <div className="bg-sky-50/80 border border-sky-200 rounded-2xl p-4 space-y-2 text-xs">
-                <span className="block text-[10px] font-extrabold uppercase text-sky-800">🔑 ¿Te publicamos un inmueble? Reclámalo aquí</span>
-                <div className="flex gap-2">
-                  <input placeholder="Ej: CAS-4829" value={codInput} onChange={(e) => setCodInput(e.target.value.toUpperCase())} className="flex-1 bg-white border rounded-xl px-3 py-2 font-mono font-bold uppercase" />
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      const cod = codInput.trim();
-                      if (!cod) return;
-                      const { data: enc } = await supabase.from("inmuebles").select("*").eq("codigo_reclamo", cod).single();
-                      if (!enc) return alert("Código no encontrado o ya fue reclamado.");
-                      await supabase.from("inmuebles").update({ usuario_id: session.user.id, codigo_reclamo: null }).eq("id", enc.id);
-                      setCodInput("");
-                      cargar();
-                      alert(`¡Listo! La propiedad "${enc.titulo}" ahora es tuya y aparece en Mis Publicaciones.`);
-                    }}
-                    className="bg-sky-600 hover:bg-sky-700 text-white font-extrabold px-4 rounded-xl"
-                  >
-                    Reclamar
-                  </button>
-                </div>
-              </div>
-
-                                          {misInmuebles.filter((i) => !i.codigo_reclamo).length > 1 && (
-                                 <div className="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4 space-y-3 text-xs">
-                  <span className="block text-[10px] font-extrabold uppercase text-[#059669]">🌐 Tu Landing Page Propia (100% Marca Blanca)</span>
-                  <div className="flex items-center bg-white border rounded-xl px-2.5 py-1.5">
-                    <span className="text-slate-400 font-mono text-[11px]">{typeof window !== "undefined" ? window.location.host : "casanareraiz.com"}/</span>
-                    <input value={slugEdit} onChange={(e) => setSlugEdit(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))} className="flex-1 font-mono font-bold text-[#0F172A] outline-none text-[11px]" />
-                  </div>
-                  <div>
-                    <span className="block text-[10px] font-bold text-slate-500 mb-1">Tu especialidad / Biografía corta</span>
-                    <input placeholder="Ej: Especialista en fincas, lotes y arriendos en Yopal y Maní · Trato directo" value={bioEdit} onChange={(e) => setBioEdit(e.target.value)} className="w-full bg-white border rounded-xl px-3 py-2 text-xs" />
-                  </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <div>
-                      <span className="block text-[10px] font-bold text-slate-500 mb-1">Fondo de página</span>
-                      <div className="grid grid-cols-2 gap-1 bg-white p-1 rounded-lg border">
-                        {["claro", "oscuro"].map((tm) => (
-                          <button type="button" key={tm} onClick={() => setTemaEdit(tm)} className={"py-1 rounded font-bold capitalize " + (temaEdit === tm ? "bg-[#0F172A] text-white" : "text-slate-500")}>{tm}</button>
-                        ))}
-                      </div>
-                    </div>
-                    <div>
-                      <span className="block text-[10px] font-bold text-slate-500 mb-1">Color de marca</span>
-                      <p className="text-[10px] text-slate-600 leading-tight pt-0.5">Se extrae automático de tu logo (o Esmeralda).</p>
-                    </div>
-                  </div>
-                  <label className="block bg-white border border-dashed rounded-xl p-2 text-center cursor-pointer font-bold text-slate-600">
-                    📸 {logoFile ? logoFile.name : "Subir Logo (Ajusta colores automáticamente)"}
-                    <input type="file" accept="image/*" onChange={(e) => setLogoFile(e.target.files?.[0] || null)} className="hidden" />
-                  </label>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      disabled={guardandoMarca}
-                      onClick={async () => {
-                        setGuardandoMarca(true);
-                        let logoUrl = perfil?.logo_url || null;
-                        let colorHex = perfil?.color_acento || "#059669";
-                        if (logoFile) {
-                          colorHex = await extraerColorLogo(logoFile);
-                          const p = `${session.user.id}/logo_${Date.now()}.png`;
-                          const { error } = await supabase.storage.from("fotos-inmuebles").upload(p, logoFile);
-                          if (!error) logoUrl = supabase.storage.from("fotos-inmuebles").getPublicUrl(p).data.publicUrl;
-                        }
-                        await supabase.from("perfiles").update({ slug: slugEdit, tema: temaEdit, bio: bioEdit, color_acento: colorHex, logo_url: logoUrl }).eq("id", session.user.id);
-                        setGuardandoMarca(false);
-                        cargarPerfil(session.user);
-                        alert("¡Landing Page guardada con los colores de tu marca!");
-                      }}
-                      className="bg-[#0F172A] text-white font-bold py-2.5 rounded-xl"
-                    >
-                      {guardandoMarca ? "Guardando..." : "Guardar Diseño"}
-                    </button>
-                    {slugEdit && (
-                      <button type="button" onClick={() => { navigator.clipboard.writeText(window.location.origin + "/" + slugEdit); setCopiadoCat(true); setTimeout(() => setCopiadoCat(false), 2500); }} className="bg-[#059669] text-white font-bold py-2.5 rounded-xl">
-                        {copiadoCat ? "¡Link Copiado!" : "🔗 Copiar Link"}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                <div className="lg:col-span-4 lg:order-2 space-y-4">
+                  <div className="bg-sky-50/90 border border-sky-200 rounded-2xl p-4 space-y-2 text-xs shadow-sm">
+                    <span className="block text-[10px] font-extrabold uppercase text-sky-800">🔑 ¿Te publicamos un inmueble?</span>
+                    <p className="text-[11px] text-slate-600">Ingresa el código que te enviamos por WhatsApp para recibir tu anuncio:</p>
+                    <div className="flex gap-2">
+                      <input placeholder="Ej: CAS-4829" value={codInput} onChange={(e) => setCodInput(e.target.value.toUpperCase())} className="flex-1 min-w-0 bg-white border rounded-xl px-3 py-2 font-mono font-bold uppercase" />
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const cod = codInput.trim();
+                          if (!cod) return;
+                          const { data: enc } = await supabase.from("inmuebles").select("*").eq("codigo_reclamo", cod).single();
+                          if (!enc) return alert("Código no encontrado o ya fue reclamado.");
+                          await supabase.from("inmuebles").update({ usuario_id: session.user.id, codigo_reclamo: null }).eq("id", enc.id);
+                          setCodInput(""); cargar();
+                          alert(`¡Listo! La propiedad "${enc.titulo}" ahora es tuya.`);
+                        }}
+                        className="bg-sky-600 hover:bg-sky-700 text-white font-extrabold px-3.5 rounded-xl shrink-0"
+                      >
+                        Reclamar
                       </button>
+                    </div>
+                  </div>
+
+                  <div className="bg-white rounded-2xl border p-4 space-y-2 text-xs shadow-sm">
+                    <span className="block text-[10px] font-extrabold uppercase text-slate-400">⚡ Acciones Rápidas</span>
+                    <button onClick={() => { setSubDoc("recibo"); setTab("contratos"); }} className="w-full text-left p-2.5 rounded-xl hover:bg-slate-50 font-bold flex items-center justify-between border border-slate-100">
+                      <span>🧾 Hacer Recibo de Caja</span><span className="text-slate-400">→</span>
+                    </button>
+                    <button onClick={() => { setSubDoc("contrato"); setTab("contratos"); }} className="w-full text-left p-2.5 rounded-xl hover:bg-slate-50 font-bold flex items-center justify-between border border-slate-100">
+                      <span>📄 Contratos Notaría (Gratis)</span><span className="text-slate-400">→</span>
+                    </button>
+                    {misInmuebles.filter((i) => !i.codigo_reclamo).length > 1 && slugEdit && (
+                      <>
+                        <button onClick={descargarTarjetaQR} className="w-full text-left p-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-950 font-extrabold flex items-center justify-between">
+                          <span>🪪 Descargar Tarjeta con QR</span><span>↓</span>
+                        </button>
+                        <button onClick={() => { navigator.clipboard.writeText(window.location.origin + "/" + slugEdit); setCopiadoCat(true); setTimeout(() => setCopiadoCat(false), 2500); }} className="w-full text-left p-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-extrabold flex items-center justify-between">
+                          <span>{copiadoCat ? "✅ ¡Enlace Copiado!" : "🔗 Copiar Link de mi Web"}</span><span>↗</span>
+                        </button>
+                      </>
                     )}
                   </div>
-                  {slugEdit && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const urlCat = window.location.origin + "/" + slugEdit;
-                        const c = document.createElement("canvas");
-                        c.width = 900; c.height = 500;
-                        const ctx = c.getContext("2d");
-                        const acento = perfil?.color_acento || "#059669";
-                        ctx.fillStyle = "#0F172A"; ctx.fillRect(0, 0, 900, 500);
-                        ctx.fillStyle = acento; ctx.fillRect(0, 0, 24, 500);
-                        ctx.fillStyle = "#ffffff"; ctx.font = "bold 38px sans-serif";
-                        ctx.fillText((perfil?.nombre || "Asesor Inmobiliario").toUpperCase(), 64, 120);
-                        ctx.fillStyle = acento; ctx.font = "bold 20px sans-serif";
-                        ctx.fillText("✓ ASESOR VERIFICADO · CASANARERAÍZ", 64, 162);
-                        ctx.fillStyle = "#cbd5e1"; ctx.font = "20px sans-serif";
-                        ctx.fillText((bioEdit || "Arriendos y Ventas en Casanare · Atención Directa").slice(0, 56), 64, 215);
-                        ctx.fillStyle = "#ffffff"; ctx.font = "bold 26px sans-serif";
-                        ctx.fillText(`📲 WhatsApp: ${perfil?.whatsapp || tel || ""}`, 64, 340);
-                        ctx.fillStyle = "#94a3b8"; ctx.font = "18px monospace";
-                                                 ctx.fillText((typeof window !== "undefined" ? window.location.host : "casanareraiz.com") + "/" + slugEdit, 64, 385);
-
-                        ctx.fillStyle = "#ffffff"; ctx.fillRect(620, 115, 220, 220);
-                        const qrImg = new Image();
-                        qrImg.crossOrigin = "anonymous";
-                        qrImg.onload = () => {
-                          ctx.drawImage(qrImg, 630, 125, 200, 200);
-                          ctx.fillStyle = "#94a3b8"; ctx.font = "bold 14px sans-serif"; ctx.textAlign = "center";
-                          ctx.fillText("ESCANEA MI PORTAFOLIO", 730, 362);
-                          const a = document.createElement("a");
-                          a.href = c.toDataURL("image/png");
-                          a.download = `Tarjeta_QR_${slugEdit}.png`;
-                          a.click();
-                        };
-                                                 const qrHost = ["api", "qrserver", "com"].join(".");
-                        qrImg.src = `https://${qrHost}/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(urlCat)}`;
-
-                      }}
-                      className="w-full bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold py-2.5 rounded-xl flex items-center justify-center gap-1.5"
-                    >
-                      🪪 Descargar Tarjeta Digital con Código QR
-                    </button>
-                  )}
                 </div>
+
 
               )}
 
